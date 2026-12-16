@@ -471,6 +471,17 @@ async function stampCode(){
   close();navigator.vibrate?.(60);toast('⭐ تزادلك تامبون ('+(j.by||'')+')')
  }catch(e){w.textContent='ما كانش الإنترنت'}finally{if(b.isConnected)b.disabled=false}
 }
+function winSheet(){open(`<h3>رجّع الزبائن اللي غابو</h3><label class="f">الرسالة<textarea id="wbT" rows="3" maxlength="240">ولّي عند Épicerie Aymen هاد السمانة، الكارطة تاعك تستنى فيك 🎁</textarea></label>
+ <p class="mute">توصل للزبائن اللي ما جاوش 15 يوم وفعّلو الإشعارات. رسالة وحدة في النهار لكل زبون باش ما يتقلقوش.</p>
+ <p class="warn" id="wbW"></p><button class="btn w" data-act="winSend" id="wbB">ابعث دروك</button><button class="btn o w" data-act="close" style="margin-top:8px">رجوع</button>`)}
+async function winSend(){
+ const t=$('#wbT').value.trim(),w=$('#wbW');w.textContent='';if(!t){w.textContent='اكتب الرسالة';return}
+ const b=$('#wbB');b.disabled=true;
+ try{const idToken=await auth.currentUser.getIdToken();const r=await fetch(cfg().pushUrl,{method:'POST',body:JSON.stringify({action:'winback',idToken,body:t,days:15})});const j=await r.json();
+  if(!j.ok){w.textContent='ما تبعثتش: '+(j.error||'');return}
+  close();toast('🔔 وصلت لـ '+j.sent+' زبون'+(j.skipped?' ('+j.skipped+' وصلتهم رسالة اليوم)':''))
+ }catch(e){w.textContent='ما كانش الإنترنت'}finally{if(b.isConnected)b.disabled=false}
+}
 function vStats(){
  const C=Object.values(custs),D0=new Date();D0.setHours(0,0,0,0);const t0=D0.getTime(),DAY=864e5;
  const L=logs.map(l=>({...l,ms:l.ts?.toMillis?.()||0}));const st=L.filter(l=>l.type==='stamp');
@@ -480,11 +491,21 @@ function vStats(){
  const bars=days.map((x,i)=>{const h=Math.round(x.n/mx*(H-34));const X=i*(bw+gap);return `<rect x="${X}" y="${H-h-14}" width="${bw}" height="${Math.max(h,2)}" rx="4" fill="${i===13?'#f39200':'#5fae2e'}"/>${x.n?`<text x="${X+bw/2}" y="${H-h-18}" text-anchor="middle" font-size="10" fill="currentColor">${x.n}</text>`:''}<text x="${X+bw/2}" y="${H-2}" text-anchor="middle" font-size="9" fill="currentColor" opacity=".6">${x.d.getDate()}</text>`}).join('');
  const m0=new Date(D0.getFullYear(),D0.getMonth(),1).getTime(),by={};st.filter(l=>l.ms>=m0).forEach(l=>by[l.by||'—']=(by[l.by||'—']||0)+1);
  const byL=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+ const now=Date.now(),W=7*DAY,el=now-t0;
+ const lastWkSame=st.filter(l=>l.ms>=t0-W&&l.ms<t0-W+el).length;
+ const pct=(a,b)=>b?`<small style="display:block;font-size:13px;font-weight:700;color:${a>=b?'var(--grn-d)':'var(--red)'}">${a>b?'+':''}${Math.round((a-b)/b*100)}%</small>`:'';
+ const backIn=(from,to)=>{const ids=new Set(st.filter(l=>l.ms>=from&&l.ms<to).map(l=>l.cid));let n=0;ids.forEach(id=>{if(st.some(l=>l.cid===id&&l.ms<from))n++});return n};
+ const back=backIn(now-W,now),backPrev=backIn(now-2*W,now-W);
+ const away=C.filter(c=>c.lastTs&&now-c.lastTs>=15*DAY),awayTok=away.filter(c=>c.token).length;
  return `<h2>الأرقام</h2><div class="kp" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+ <div class="card"><b class="num">${today}</b><span>زيارات اليوم</span>${pct(today,lastWkSame)}</div>
+ <div class="card"><b class="num">${back}</b><span>زبائن رجعو هاد السمانة</span>${pct(back,backPrev)}</div>
  <div class="card"><b class="num">${C.length}</b><span>زبون عندهم البطاقة</span></div>
- <div class="card"><b class="num">${today}</b><span>تامبونات اليوم</span></div>
  <div class="card"><b class="num">${gifts}</b><span>هدايا تعطاو</span></div>
- <div class="card"><b class="num">${tokCount()}</b><span>فعّلو الإشعارات</span></div></div>
+ <div class="card" style="grid-column:1/-1"><b class="num">${tokCount()}</b><span>فعّلو الإشعارات</span></div></div>
+ ${cfg().pushUrl?`<div class="card" style="padding:16px;margin-top:4px;border-color:var(--grn);background:var(--grn-s)"><b style="font-size:18px"><span class="num">${away.length}</span> زبون ما جاوش هادي 15 يوم ولا كثر</b>
+ <p class="mute" style="margin:6px 0 12px">${awayTok} منهم فعّلو الإشعارات.</p>
+ <button class="btn w" data-act="winSheet" ${awayTok?'':'disabled'}>رجّعهم 🔔</button></div>`:''}
  <h2>التامبونات (14 يوم)</h2><div class="card" style="padding:14px"><svg viewBox="0 0 ${14*(bw+gap)-gap} ${H}" style="width:100%;height:auto;display:block" direction="ltr">${bars}</svg></div>
  <h2>شكون عطى التامبونات (هذا الشهر)</h2><div class="card" style="padding:6px 16px">${byL.length?byL.map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)"><b>${esc(k)}</b><span class="num">${v}</span></div>`).join(''):'<p class="mute">ما كاين والو هذا الشهر.</p>'}</div>
  <h2>آخر الحركات</h2><div class="card" style="padding:6px 16px">${L.slice(0,15).map(l=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)"><span>${l.type==='gift'?'🎁':'⭐'} <b>${esc(l.name||'')}</b> <small class="mute">· ${esc(l.by||'')}</small></span><small class="mute num">${l.ms?fd(l.ms).slice(0,5)+' '+new Date(l.ms).toTimeString().slice(0,5):''}</small></div>`).join('')||'<p class="mute">ما كاين والو.</p>'}</div>`;
@@ -613,6 +634,8 @@ document.addEventListener('click',async e=>{
  else if(a==='pinMe')pinSheet(cid,false);
  else if(a==='cardImg')cardImg(b);
  else if(a==='codeSheet')codeSheet();
+ else if(a==='winSheet')winSheet();
+ else if(a==='winSend')winSend();
  else if(a==='stampCode')stampCode();
  else if(a==='addStaff')addStaff();
  else if(a==='setGeo')setGeo(b);
