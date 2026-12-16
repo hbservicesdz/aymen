@@ -181,7 +181,7 @@ const IC={
  x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'
 };
 
-let fbApp,fs,fx,ax,auth,me=null,role=null,cust=null,custs={},posts=[],store={},unsubs=[],view='card',tTimer=0,msgReady=false;
+let cid=null,fbApp,fs,fx,ax,auth,me=null,role=null,cust=null,custs={},posts=[],store={},unsubs=[],view='card',tTimer=0,msgReady=false;
 const STORE0={address:'',maps:'',hours:'',wa:'213660320116',tiktok:'https://www.tiktok.com/@aymen.benzahra8'};
 
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tTimer);tTimer=setTimeout(()=>t.hidden=true,3200)}
@@ -204,8 +204,16 @@ function gate(k,msg){
   welcome:`${logo}<h1>بطاقة الوفاء<br>Épicerie Aymen</h1><p>كل شرية = تامبون. <b style="color:#ffcf7a">${GOAL} تامبونات = هدية 🎁</b></p>
    <div class="box"><label class="f">الاسم واللقب<input id="rN" autocomplete="name" placeholder="مثلاً: محمد بن علي"></label>
    <label class="f">رقم الهاتف<input id="rP" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="0550 00 00 00"></label>
+   <label class="f">رمز سري (4 أرقام) <small style="font-weight:400;opacity:.7">باش ترجع لبطاقتك من أي تلفون</small><input id="rK" inputmode="numeric" maxlength="4" dir="ltr" autocomplete="off" placeholder="••••"></label>
    <p class="warn" id="rW"></p><button class="btn w" data-act="register" id="rB">أنشئ بطاقتي</button></div>
-   <button class="lnk" data-act="adminGate">دخول صاحب المحل</button>`,
+   <button class="lnk" data-act="loginGate" style="font-size:17px">عندي بطاقة من قبل؟ ادخل برقم الهاتف</button>
+   <button class="lnk" data-act="adminGate" style="opacity:.75">دخول صاحب المحل</button>`,
+  login:`${logo}<h1>ادخل لبطاقتك</h1><p>بالرقم والرمز السري اللي درتهم كي سجلت.</p>
+   <div class="box"><label class="f">رقم الهاتف<input id="lP" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="0550 00 00 00"></label>
+   <label class="f">الرمز السري<input id="lK" inputmode="numeric" maxlength="4" dir="ltr" autocomplete="off" placeholder="••••"></label>
+   <p class="warn" id="lW"></p><button class="btn w" data-act="custLogin" id="lB">دخول</button></div>
+   <p style="font-size:14px;opacity:.8">نسيت الرمز؟ روح لـ Épicerie Aymen ويعطيك رمز جديد.</p>
+   <button class="lnk" data-act="welcome">رجوع</button>`,
   admin:`${logo}<h1>دخول صاحب المحل</h1>
    <div class="box"><label class="f">البريد الإلكتروني<input id="aE" type="email" dir="ltr" autocomplete="email"></label>
    <label class="f">كلمة السر<input id="aP" type="password" dir="ltr" autocomplete="current-password"></label>
@@ -251,8 +259,10 @@ function vCard(){
  <div class="lcf"><span>${n>=GOAL?'🎁 عندك هدية!':'باقيلك <span class="num">'+left+'</span> للهدية'}</span><span class="r">${cust.rewards?'هدايا: <span class="num">'+cust.rewards+'</span>':''}</span></div></div>
  ${n>=GOAL?'<div class="giftbox">🎉 مبروك! وري هذي البطاقة لصاحب المحل باش تاخذ الهدية ديالك.</div>':left<=3&&n>0?`<div class="giftbox">قربت! باقيلك غير <span class="num">${left}</span> ${left===1?'تامبون':'تامبونات'} 🎁</div>`:''}
  <div class="qr"><div id="qrBox" aria-label="رمز QR ديال البطاقة"></div><small>وري هذا الرمز ولا بطاقة NFC عند الخلاص</small></div>
+ <button class="btn o w" data-act="cardImg" style="margin-top:12px">📥 حمّل البطاقة (صورة)</button>
  <div class="row2">${notif?(Notification.permission==='granted'&&cust.token?`<span class="btn o" style="flex:1">${IC.bell}الإشعارات مفعّلة ✓</span>`:`<button class="btn org" data-act="notif">${IC.bell}فعّل الإشعارات</button>`):''}</div>
- <p class="mute" style="text-align:center;margin-top:14px">ما تمسحش التطبيق باش ما تضيعش البطاقة ديالك.</p>`;
+ ${cust.lk?'':`<div class="giftbox" style="margin-top:12px">🔐 حط رمز سري باش ما تضيعش البطاقة إذا بدلت التلفون.<button class="btn org w" data-act="pinMe" style="margin-top:10px">حط الرمز السري</button></div>`}
+ <p class="mute" style="text-align:center;margin-top:14px">${cust.lk?'تقدر ترجع لبطاقتك من أي تلفون بالرقم والرمز السري.':'ما تمسحش التطبيق باش ما تضيعش البطاقة ديالك.'}</p>`;
 }
 function activePosts(t){const d=today();return posts.filter(p=>p.type===t&&(t!=='promo'||!p.until||p.until>=d))}
 function postHTML(p){return `<article class="card post">${p.img?`<img src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy">`:''}<div class="pb"><div><span class="tag ${p.type==='new'?'n':''}">${p.type==='new'?'جديد':'عرض'}</span><b>${esc(p.title)}</b>${p.text?`<p class="mute">${esc(p.text)}</p>`:''}${p.until?`<p class="mute">حتى <span class="num">${esc(p.until.split('-').reverse().join('/'))}</span></p>`:''}</div>${p.price?`<div><span class="pr"><span class="num">${fmt(p.price)}</span> دج</span>${p.old?`<s><span class="num">${fmt(p.old)}</span> دج</s>`:''}</div>`:''}</div></article>`}
@@ -326,20 +336,24 @@ function custSheet(id){
  <div style="display:grid;gap:8px;margin-top:14px">
  ${n>=GOAL?`<button class="btn org w" data-act="giveGift">${IC.gift}سلّم الهدية</button>`:`<button class="btn w" data-act="addStamp" style="min-height:64px;font-size:20px">+1 تامبون</button>`}
  <div class="row2" style="margin:0"><button class="btn o" data-act="subStamp">−1</button>${nfc?`<button class="btn o" data-act="nfcLink">${IC.nfc}${c.nfc?'بدّل البطاقة':'ربط بطاقة NFC'}</button>`:''}<a class="btn o" href="${waL(c.phone,'السلام عليكم '+c.name+'، عندك '+n+' تامبونات في بطاقة الوفاء ديال Épicerie Aymen. باقيلك '+Math.max(0,GOAL-n)+' للهدية 🎁')}" target="_blank" rel="noopener">${IC.wa}تذكير</a></div>
+ <button class="btn o w" data-act="pinCust">🔐 ${c.lk?'رمز سري جديد':'أعطيه رمز سري'}</button>
  <button class="btn dz w" data-act="delCust">مسح الزبون</button><button class="btn o w" data-act="close">إغلاق</button></div>`);
 }
 
 /* ---------- data ---------- */
 function cfg(){return typeof firebaseConfig!=='undefined'?firebaseConfig:{}}
 const D=p=>fx.doc(fs,p);
+let gen=0;
 async function start(u){
- me=u;unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];
+ const my=++gen;me=u;unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];
  unsubs.push(fx.onSnapshot(D('aymen_store/info'),s=>{store=s.exists()?s.data():{};if(view==='shop')render()},()=>{}));
  unsubs.push(fx.onSnapshot(fx.query(fx.collection(fs,'aymen_posts'),fx.orderBy('ts','desc'),fx.limit(40)),s=>{posts=s.docs.map(d=>({id:d.id,...d.data()}));if(['news','promo','pub'].includes(view))render()},()=>{}));
  if(u.isAnonymous){
-  gate('loading');
-  unsubs.push(fx.onSnapshot(D('aymen_customers/'+u.uid),s=>{
-   if(!s.exists()){role=null;$('#nav').hidden=true;gate('welcome');const n=localStorage.getItem('ay_name'),p=localStorage.getItem('ay_phone');if(n){$('#rN').value=n;$('#rP').value=p||''}return}
+  if(gMode!=='login')gate('loading');cid=u.uid;
+  try{const l=await fx.getDoc(D('aymen_links/'+u.uid));if(l.exists()&&l.data().cid)cid=l.data().cid}catch(e){}
+  if(my!==gen)return;
+  unsubs.push(fx.onSnapshot(D('aymen_customers/'+cid),s=>{
+   if(!s.exists()){if(cid!==u.uid){fx.deleteDoc(D('aymen_links/'+u.uid)).catch(()=>{});cid=u.uid}role=null;$('#nav').hidden=true;if(gMode==='login')return;gate('welcome');const n=localStorage.getItem('ay_name'),p=localStorage.getItem('ay_phone');if(n){$('#rN').value=n;$('#rP').value=p||''}return}
    const was=cust?.stamps;cust=s.data();role='cust';gate(null);
    if(was!=null&&cust.stamps>was&&view==='card')toast('تزادلك تامبون ✓');
    if(['card','shop'].includes(view)||!was)render();
@@ -353,26 +367,95 @@ async function start(u){
   unsubs.push(fx.onSnapshot(fx.collection(fs,'aymen_customers'),s=>{custs={};s.docs.forEach(d=>custs[d.id]={id:d.id,...d.data(),lastTs:d.data().last?.toMillis?.()||d.data().createdAt?.toMillis?.()||0});if(view!=='pub'&&view!=='shop')render();if(curC&&!$('#ov').hidden&&custs[curC])custSheet(curC)},()=>{}));
  }
 }
+const pinOk=k=>/^\d{4}$/.test(k);
+const digits=p=>String(p||'').replace(/\D/g,'');
+async function lkey(phone,pin){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('aymen|'+digits(phone)+'|'+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function register(){
- const n=$('#rN').value.trim(),p=$('#rP').value.replace(/\s/g,''),w=$('#rW');w.textContent='';
+ const n=$('#rN').value.trim(),p=$('#rP').value.replace(/\s/g,''),k=$('#rK').value.trim(),w=$('#rW');w.textContent='';
  if(n.length<2){w.textContent='اكتب الاسم ديالك';return}
  if(!telOk(p)){w.textContent='اكتب رقم هاتف صحيح (10 أرقام، يبدا بـ 05، 06 ولا 07)';return}
+ if(!pinOk(k)){w.textContent='اختار رمز سري من 4 أرقام';return}
  const b=$('#rB');b.disabled=true;
  try{
   localStorage.setItem('ay_name',n);localStorage.setItem('ay_phone',p);
   let u=auth.currentUser;if(!u)u=(await ax.signInAnonymously(auth)).user;
+  const key=await lkey(p,k);
+  if((await fx.getDoc(D('aymen_login/'+key))).exists()){w.textContent='هذا الرقم عندو بطاقة من قبل. اضغط «عندي بطاقة من قبل» وادخل.';return}
   await fx.setDoc(D('aymen_customers/'+u.uid),{name:n,phone:p.replace(/(\d{4})(\d{2})(\d{2})(\d{2})/,'$1 $2 $3 $4'),stamps:0,rewards:0,total:0,createdAt:fx.serverTimestamp()});
+  try{await fx.setDoc(D('aymen_login/'+key),{cid:u.uid});await fx.updateDoc(D('aymen_customers/'+u.uid),{lk:key})}catch(e){}
   view='card';
  }catch(e){w.textContent=aErr(e)}finally{if(b.isConnected)b.disabled=false}
 }
+async function custLogin(){
+ const p=$('#lP').value.replace(/\s/g,''),k=$('#lK').value.trim(),w=$('#lW');w.textContent='';
+ if(!telOk(p)){w.textContent='اكتب رقم الهاتف صحيح';return}
+ if(!pinOk(k)){w.textContent='الرمز السري 4 أرقام';return}
+ const b=$('#lB');b.disabled=true;
+ try{
+  let u=auth.currentUser;if(!u)u=(await ax.signInAnonymously(auth)).user;
+  const key=await lkey(p,k),l=await fx.getDoc(D('aymen_login/'+key));
+  if(!l.exists()){w.textContent='الرقم ولا الرمز غالطين';return}
+  await fx.setDoc(D('aymen_links/'+u.uid),{cid:l.data().cid,key});
+  localStorage.setItem('ay_phone',p);view='card';cust=null;lastStamps=null;await start(u);
+ }catch(e){w.textContent=aErr(e)}finally{if(b.isConnected)b.disabled=false}
+}
+async function setPin(id,adminMode){
+ const k=$('#pinI').value.trim(),w=$('#pinW');w.textContent='';
+ if(!pinOk(k)){w.textContent='4 أرقام';return}
+ const c=adminMode?custs[id]:cust;if(!c)return;
+ try{
+  const key=await lkey(c.phone,k);
+  if(key!==c.lk&&(await fx.getDoc(D('aymen_login/'+key))).exists()){w.textContent='اختار رمز آخر';return}
+  if(c.lk&&c.lk!==key)await fx.deleteDoc(D('aymen_login/'+c.lk)).catch(()=>{});
+  await fx.setDoc(D('aymen_login/'+key),{cid:id});await fx.updateDoc(D('aymen_customers/'+id),{lk:key});
+  close();toast(adminMode?'الرمز الجديد: '+k+' (قولو للزبون)':'تحفظ الرمز ✓');if(adminMode)custSheet(id)
+ }catch(e){w.textContent='ما تحفظش: '+(e?.code||'')}
+}
+function pinSheet(id,adminMode){open(`<h3>${adminMode?'رمز سري جديد لـ '+esc(custs[id]?.name||''):'الرمز السري ديالك'}</h3><p class="mute">${adminMode?'اكتب 4 أرقام وقولهم للزبون، باش يدخل لبطاقتو من أي تلفون.':'باش ترجع لبطاقتك إذا بدلت التلفون. ما تعطيهش لحتى واحد.'}</p>
+ <label class="f">4 أرقام<input id="pinI" inputmode="numeric" maxlength="4" dir="ltr" autocomplete="off"></label><p class="warn" id="pinW"></p>
+ <button class="btn w" data-act="savePin" data-id="${esc(id)}" data-adm="${adminMode?1:''}">حفظ</button><button class="btn o w" data-act="close" style="margin-top:8px">إلغاء</button>`)}
 
 /* ---------- QR ---------- */
 let qrLib=null;
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)})}
+async function cardImg(b){
+ if(!cust||!cid)return;b&&(b.disabled=true);
+ try{
+  if(!window.qrcode)await loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js');
+  const W=1080,H=1700,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const F=(w,s)=>`${w} ${s}px Cairo, Tahoma, sans-serif`;try{await document.fonts?.load(F(800,40));await document.fonts?.load(F(600,40))}catch(e){}
+  const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h)};
+  x.fillStyle='#10131a';x.fillRect(0,0,W,H);
+  const g=x.createRadialGradient(W/2,260,40,W/2,260,520);g.addColorStop(0,'rgba(102,178,50,.35)');g.addColorStop(1,'rgba(102,178,50,0)');x.fillStyle=g;x.fillRect(0,0,W,700);
+  const lg=new Image();lg.src='logo.png';await new Promise(r=>{lg.onload=r;lg.onerror=r});
+  x.save();x.beginPath();x.arc(W/2,230,170,0,Math.PI*2);x.closePath();x.clip();if(lg.naturalWidth)x.drawImage(lg,W/2-170,60,340,340);x.restore();
+  x.textAlign='center';x.direction='rtl';x.fillStyle='#fff';
+  x.font=F(800,64);x.fillText('بطاقة الوفاء',W/2,480);
+  x.fillStyle='#a9d68a';x.font=F(700,44);x.fillText('Épicerie Aymen',W/2,545);
+  rr(70,600,W-140,610,48);x.fillStyle='#1a1f28';x.fill();x.strokeStyle='#2e343c';x.lineWidth=3;x.stroke();
+  x.fillStyle='#fff';x.font=F(800,56);x.fillText(cust.name||'',W/2,690);
+  x.fillStyle='#b8bfca';x.font=F(600,40);x.direction='ltr';x.fillText(cust.phone||'',W/2,750);x.direction='rtl';
+  const n=Math.min(cust.stamps||0,GOAL),R=58,gap=30,cols=5,sx=W/2-(cols*2*R+(cols-1)*gap)/2+R;
+  for(let i=0;i<GOAL;i++){const c=i%cols,rw=Math.floor(i/cols),cx=W-(sx+c*(2*R+gap)),cy=850+rw*(2*R+gap);
+   x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);const on=i<n,gift=i===GOAL-1;
+   x.fillStyle=on?(gift?'#f29b0b':'#5fae2e'):'#10131a';x.fill();x.lineWidth=4;x.strokeStyle=on?'transparent':(gift?'#f29b0b':'#3a414b');if(!on)x.stroke();
+   x.fillStyle=on?'#fff':(gift?'#f29b0b':'#6b7380');x.font=F(800,on||gift?52:42);x.textBaseline='middle';x.fillText(gift?'🎁':(on?'✓':String(i+1)),cx,cy+2);x.textBaseline='alphabetic'}
+  x.font=F(700,44);x.fillStyle=n>=GOAL?'#ffcf7a':'#fff';x.fillText(n>=GOAL?'🎉 عندك هدية!':'باقيلك '+(GOAL-n)+' للهدية 🎁',W/2,1115);
+  if(cust.rewards){x.font=F(600,34);x.fillStyle='#b8bfca';x.fillText('هدايا: '+cust.rewards,W/2,1170)}
+  const q=qrcode(0,'M');q.addData('AYMEN:'+cid);q.make();const m=q.getModuleCount(),QS=300,qx=W/2-QS/2-20,qy=1270;
+  rr(qx,qy-20+0,QS+40,QS+40,24);x.fillStyle='#fff';x.fill();const cs=QS/m;x.fillStyle='#000';
+  for(let r=0;r<m;r++)for(let c=0;c<m;c++)if(q.isDark(r,c))x.fillRect(qx+20+c*cs,qy+r*cs,Math.ceil(cs),Math.ceil(cs));
+  x.fillStyle='#8a93a0';x.font=F(600,30);x.fillText('وري هذا الرمز عند الخلاص',W/2,H-50);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const name='carte-aymen-'+digits(cust.phone).slice(-4)+'.png';
+  const file=new File([blob],name,{type:'image/png'});
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'بطاقة الوفاء'}).catch(()=>{})}
+  else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('تحمّلت البطاقة ✓ شوفها في الصور / Téléchargements')}
+ }catch(e){toast('ما قدرناش نحملو البطاقة، شوف الإنترنت')}finally{b&&(b.disabled=false)}
+}
 async function drawQR(){
  const box=$('#qrBox');if(!box||!me)return;
  try{if(!window.qrcode)await loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js');
-  const q=qrcode(0,'M');q.addData('AYMEN:'+me.uid);q.make();box.innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){box.textContent='ما قدرناش نرسمو QR، شوف الإنترنت'}
+  const q=qrcode(0,'M');q.addData('AYMEN:'+cid);q.make();box.innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){box.textContent='ما قدرناش نرسمو QR، شوف الإنترنت'}
 }
 let stream=null,scanOn=false,nfcAbort=null;
 function stopScan(){scanOn=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(nfcAbort){try{nfcAbort.abort()}catch(e){}nfcAbort=null}}
@@ -426,7 +509,7 @@ async function initMsg(){
 }
 async function saveToken(quiet){
  try{const reg=await navigator.serviceWorker.ready;const t=await mx.getToken(msg,{vapidKey:cfg().vapidKey,serviceWorkerRegistration:reg});
-  if(t&&cust&&cust.token!==t)await fx.updateDoc(D('aymen_customers/'+me.uid),{token:t});if(!quiet)toast('الإشعارات تفعّلت ✓')}catch(e){if(!quiet)toast('ما قدرناش نفعّلو الإشعارات')}
+  if(t&&cust&&cust.token!==t)await fx.updateDoc(D('aymen_customers/'+cid),{token:t});if(!quiet)toast('الإشعارات تفعّلت ✓')}catch(e){if(!quiet)toast('ما قدرناش نفعّلو الإشعارات')}
 }
 function tokCount(){return Object.values(custs).filter(c=>c.token).length}
 async function sendPush(title,body){
@@ -454,8 +537,14 @@ document.addEventListener('click',async e=>{
  else if(a==='register')register();
  else if(a==='adminGate')gate('admin');
  else if(a==='welcome')gate('welcome');
+ else if(a==='loginGate'){gate('login');const p=localStorage.getItem('ay_phone');if(p)$('#lP').value=p}
+ else if(a==='custLogin')custLogin();
+ else if(a==='pinMe')pinSheet(cid,false);
+ else if(a==='cardImg')cardImg(b);
+ else if(a==='pinCust')pinSheet(curC,true);
+ else if(a==='savePin')setPin(b.dataset.id,!!b.dataset.adm);
  else if(a==='adminLogin'){const w=$('#aW');w.textContent='';$('#aB').disabled=true;try{if(auth.currentUser?.isAnonymous)await ax.signOut(auth);await ax.signInWithEmailAndPassword(auth,$('#aE').value.trim(),$('#aP').value)}catch(err){w.textContent=aErr(err)}finally{const bb=$('#aB');if(bb)bb.disabled=false}}
- else if(a==='logout'){if(role==='cust'&&!b.dataset.arm){b.dataset.arm=1;b.querySelector('b').textContent='متأكد؟ اضغط مرة أخرى';return}close();unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[];role=null;cust=null;custs={};$('#nav').hidden=true;$('#main').innerHTML='';await ax.signOut(auth)}
+ else if(a==='logout'){if(role==='cust'&&!b.dataset.arm){b.dataset.arm=1;b.querySelector('b').textContent='متأكد؟ اضغط مرة أخرى';return}close();unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[];role=null;cust=null;cid=null;custs={};$('#nav').hidden=true;$('#main').innerHTML='';await ax.signOut(auth)}
  else if(a==='close')close();
  else if(a==='notif')enableNotif();
  else if(a==='qrScan')qrScan();
@@ -472,7 +561,7 @@ document.addEventListener('click',async e=>{
    navigator.vibrate?.(60);toast(a==='addStamp'?((c.stamps||0)+1>=GOAL?'🎁 الهدية جاهزة لـ '+c.name:'تزاد تامبون لـ '+c.name):a==='giveGift'?'🎁 تسلّمت الهدية':'تنقص تامبون');
   }catch(err){toast('ما تسجلش: '+(err?.code||''))}
  }
- else if(a==='delCust'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='متأكد؟ اضغط مرة أخرى';return}try{const c=custs[curC];if(c?.nfc)await fx.deleteDoc(D('aymen_nfc/'+c.nfc)).catch(()=>{});await fx.deleteDoc(D('aymen_customers/'+curC));close();toast('تمسح الزبون')}catch(err){toast('ما تمسحش')}}
+ else if(a==='delCust'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='متأكد؟ اضغط مرة أخرى';return}try{const c=custs[curC];if(c?.nfc)await fx.deleteDoc(D('aymen_nfc/'+c.nfc)).catch(()=>{});if(c?.lk)await fx.deleteDoc(D('aymen_login/'+c.lk)).catch(()=>{});await fx.deleteDoc(D('aymen_customers/'+curC));close();toast('تمسح الزبون')}catch(err){toast('ما تمسحش')}}
  else if(a==='pubT'){pubT=b.dataset.t;render()}
  else if(a==='publish'){
   const t=$('#pN').value.trim(),w=$('#pW');w.textContent='';if(!t){w.textContent='اكتب اسم المنتوج';return}
@@ -494,7 +583,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',async e=>{if(e.target.id==='pI'&&e.target.files[0]){try{pubImg=await shrink(e.target.files[0]);const keep={n:$('#pN').value,p:$('#pP').value,o:$('#pO')?.value,u:$('#pU')?.value,t:$('#pT').value};render();$('#pN').value=keep.n;$('#pP').value=keep.p;if($('#pO'))$('#pO').value=keep.o||'';if($('#pU'))$('#pU').value=keep.u||'';$('#pT').value=keep.t}catch(err){toast('ما قدرناش نقراو الصورة')}}});
 document.addEventListener('input',e=>{if(e.target.id==='cq')render()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)close();if(e.key==='Enter'&&e.target.tagName==='INPUT'){if(gMode==='welcome'&&e.target.closest('#gate'))register();if(gMode==='admin'&&e.target.closest('#gate'))$('#aB')?.click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)close();if(e.key==='Enter'&&e.target.tagName==='INPUT'){if(gMode==='welcome'&&e.target.closest('#gate'))register();if(gMode==='login'&&e.target.closest('#gate'))custLogin();if(gMode==='admin'&&e.target.closest('#gate'))$('#aB')?.click()}});
 
 /* ---------- boot ---------- */
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -504,7 +593,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
   const [a,au,f]=await Promise.all([G('app'),G('auth'),G('firestore')]);ax=au;fx=f;
   const app=a.initializeApp(c);fbApp=app;auth=au.getAuth(app);
   try{fs=f.initializeFirestore(app,{localCache:f.persistentLocalCache({tabManager:f.persistentMultipleTabManager()})})}catch(e){fs=f.getFirestore(app)}
-  au.onAuthStateChanged(auth,u=>{if(u)start(u);else{role=null;cust=null;$('#nav').hidden=true;gate('welcome')}});
+  au.onAuthStateChanged(auth,u=>{if(u)start(u);else{gen++;role=null;cust=null;$('#nav').hidden=true;gate('welcome')}});
  }catch(e){gate('offline')}
 })();
 }
