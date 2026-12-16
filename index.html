@@ -158,7 +158,7 @@ const pad=n=>String(n).padStart(2,'0');
 const fd=ts=>{const d=new Date(ts);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const fmt=n=>Math.round(Number(n)||0).toLocaleString('en-US');
-const GOAL=10,FBV='10.12.2';
+const GOAL=15,FBV='10.12.2';
 const G=n=>import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${n}.js`);
 const IC={
  card:'<svg class="i" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>',
@@ -201,7 +201,7 @@ function gate(k,msg){
   loading:`${logo}<p>${msg||'جاري التحميل…'}</p>`,
   setup:`${logo}<h1>التطبيق ما زال ما تربطش</h1><p>حط معلومات Firebase في config.js.</p>`,
   offline:`${logo}<h1>ما كانش الإنترنت</h1><p>أول مرة لازم الإنترنت.</p><button class="btn w" data-act="reload">عاود جرب</button>`,
-  welcome:`${logo}<h1>بطاقة الوفاء<br>Épicerie Aymen</h1><p>كل شرية = تامبون. <b style="color:#ffcf7a">${GOAL} تامبونات = هدية 🎁</b></p>
+  welcome:`${logo}<h1>بطاقة الوفاء<br>Épicerie Aymen</h1><p>كل شرية = تامبون. <b style="color:#ffcf7a">${GOAL} تامبون = هدية 🎁</b></p>
    <div class="box"><label class="f">الاسم واللقب<input id="rN" autocomplete="name" placeholder="مثلاً: محمد بن علي"></label>
    <label class="f">رقم الهاتف<input id="rP" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="0550 00 00 00"></label>
    <label class="f">رمز سري (4 أرقام) <small style="font-weight:400;opacity:.7">باش ترجع لبطاقتك من أي تلفون</small><input id="rK" inputmode="numeric" maxlength="4" dir="ltr" autocomplete="off" placeholder="••••"></label>
@@ -422,7 +422,7 @@ async function cardImg(b){
  if(!cust||!cid)return;b&&(b.disabled=true);
  try{
   if(!window.qrcode)await loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js');
-  const W=1080,H=1700,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const W=1080,H=1850,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   const F=(w,s)=>`${w} ${s}px Cairo, Tahoma, sans-serif`;try{await document.fonts?.load(F(800,40));await document.fonts?.load(F(600,40))}catch(e){}
   const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h)};
   x.fillStyle='#10131a';x.fillRect(0,0,W,H);
@@ -432,7 +432,7 @@ async function cardImg(b){
   x.textAlign='center';x.direction='rtl';x.fillStyle='#fff';
   x.font=F(800,64);x.fillText('بطاقة الوفاء',W/2,480);
   x.fillStyle='#a9d68a';x.font=F(700,44);x.fillText('Épicerie Aymen',W/2,545);
-  rr(70,600,W-140,610,48);x.fillStyle='#1a1f28';x.fill();x.strokeStyle='#2e343c';x.lineWidth=3;x.stroke();
+  rr(70,600,W-140,760,48);x.fillStyle='#1a1f28';x.fill();x.strokeStyle='#2e343c';x.lineWidth=3;x.stroke();
   x.fillStyle='#fff';x.font=F(800,56);x.fillText(cust.name||'',W/2,690);
   x.fillStyle='#b8bfca';x.font=F(600,40);x.direction='ltr';x.fillText(cust.phone||'',W/2,750);x.direction='rtl';
   const n=Math.min(cust.stamps||0,GOAL),R=58,gap=30,cols=5,sx=W/2-(cols*2*R+(cols-1)*gap)/2+R;
@@ -440,9 +440,9 @@ async function cardImg(b){
    x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);const on=i<n,gift=i===GOAL-1;
    x.fillStyle=on?(gift?'#f29b0b':'#5fae2e'):'#10131a';x.fill();x.lineWidth=4;x.strokeStyle=on?'transparent':(gift?'#f29b0b':'#3a414b');if(!on)x.stroke();
    x.fillStyle=on?'#fff':(gift?'#f29b0b':'#6b7380');x.font=F(800,on||gift?52:42);x.textBaseline='middle';x.fillText(gift?'🎁':(on?'✓':String(i+1)),cx,cy+2);x.textBaseline='alphabetic'}
-  x.font=F(700,44);x.fillStyle=n>=GOAL?'#ffcf7a':'#fff';x.fillText(n>=GOAL?'🎉 عندك هدية!':'باقيلك '+(GOAL-n)+' للهدية 🎁',W/2,1115);
-  if(cust.rewards){x.font=F(600,34);x.fillStyle='#b8bfca';x.fillText('هدايا: '+cust.rewards,W/2,1170)}
-  const q=qrcode(0,'M');q.addData('AYMEN:'+cid);q.make();const m=q.getModuleCount(),QS=300,qx=W/2-QS/2-20,qy=1270;
+  x.font=F(700,44);x.fillStyle=n>=GOAL?'#ffcf7a':'#fff';x.fillText(n>=GOAL?'🎉 عندك هدية!':'باقيلك '+(GOAL-n)+' للهدية 🎁',W/2,1265);
+  if(cust.rewards){x.font=F(600,34);x.fillStyle='#b8bfca';x.fillText('هدايا: '+cust.rewards,W/2,1320)}
+  const q=qrcode(0,'M');q.addData('AYMEN:'+cid);q.make();const m=q.getModuleCount(),QS=300,qx=W/2-QS/2-20,qy=1420;
   rr(qx,qy-20+0,QS+40,QS+40,24);x.fillStyle='#fff';x.fill();const cs=QS/m;x.fillStyle='#000';
   for(let r=0;r<m;r++)for(let c=0;c<m;c++)if(q.isDark(r,c))x.fillRect(qx+20+c*cs,qy+r*cs,Math.ceil(cs),Math.ceil(cs));
   x.fillStyle='#8a93a0';x.font=F(600,30);x.fillText('وري هذا الرمز عند الخلاص',W/2,H-50);
