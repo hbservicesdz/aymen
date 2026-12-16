@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Épicerie Aymen</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#10131a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5ef,#0c0e11);--sf:light-dark(#fff,#16191e);--sf2:light-dark(#f6f8f3,#1d2127);--ink:light-dark(#14181d,#eef1ec);--mute:light-dark(#5d6670,#9ca5ae);--line:light-dark(#e2e6dc,#2a2f36);--grn:#5fae2e;--grn-d:light-dark(#3f8a1f,#7ccc4a);--grn-s:light-dark(#ecf6e3,#16260e);--org:#f39200;--org-s:light-dark(#fff3e0,#2e1f08);--red:light-dark(#c62828,#ff7a7a);--dark:#10131a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,Tahoma,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--org);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:18px}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 18px;border-radius:14px;font-weight:700;font-size:16px;color:#fff;background:var(--grn);text-decoration:none}
+.btn.o{background:var(--sf);color:var(--ink);border:1.5px solid var(--line)}
+.btn.org{background:var(--org)}
+.btn.dz{background:var(--sf);color:var(--red);border:1.5px solid var(--line)}
+.btn.w{width:100%}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.f{display:grid;gap:6px;margin-bottom:14px;font-weight:700;font-size:14px}
+.f input,.f textarea,.f select{font-size:16px;font-weight:400;padding:11px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--sf);min-height:48px;width:100%}
+.f input:focus,.f textarea:focus{border-color:var(--grn);outline:0}
+.warn{color:var(--red);font-size:14px;font-weight:600;min-height:1.3em;margin:0 0 8px}
+.mute{color:var(--mute);font-size:14px;margin:0}
+h2{font-size:22px;margin:18px 0 12px;font-weight:800}
+h3{margin:0 0 10px;font-size:17px;font-weight:800}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.tb{background:var(--dark);color:#fff;position:sticky;top:0;z-index:30;padding-top:env(safe-area-inset-top)}
+.tb .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
+.tb img{width:46px;height:46px;border-radius:50%;flex:none}
+.tb .t{flex:1;line-height:1.15}
+.tb b{font-size:18px;font-weight:800}
+.tb small{display:block;color:#a9d68a;font-size:13px}
+.tb .mode{font-size:12px;background:var(--org);color:#1b1200;border-radius:20px;padding:2px 10px;font-weight:800}
+</style>
+<header class="tb"><div class="wrap"><img src="logo.png" alt=""><div class="t"><b>Épicerie Aymen</b><small id="tbSub">بطاقة الوفاء</small></div><span class="mode" id="tbMode" hidden>صاحب المحل</span></div></header>
+
+<main class="wrap" id="main"></main>
+
+<style>
+.bn{position:fixed;bottom:0;inset-inline:0;z-index:20;background:var(--sf);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.bn div{max-width:640px;margin:auto;display:flex}
+.bn button{flex:1;display:grid;justify-items:center;gap:2px;color:var(--mute);font-weight:700;font-size:12.5px;min-height:60px;padding:8px 0 4px;position:relative}
+.bn button.on{color:var(--grn-d)}
+.bn button.on::before{content:"";position:absolute;top:0;width:30px;height:3px;border-radius:0 0 3px 3px;background:var(--grn)}
+.ov{position:fixed;inset:0;z-index:40;background:rgb(5 8 10/.6);display:grid;align-items:end;justify-items:center}
+.sh{background:var(--sf);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.sh h3{font-size:20px}
+.toast{position:fixed;bottom:96px;inset-inline:16px;margin:auto;max-width:440px;z-index:60;background:#14181d;color:#fff;border-radius:14px;padding:12px 16px;font-weight:600;box-shadow:0 10px 30px rgb(0 0 0/.35);text-align:center}
+.gate{position:fixed;inset:0;z-index:50;background:var(--dark);color:#fff;display:grid;place-items:center;padding:24px;overflow:auto}
+.gate>div{max-width:400px;width:100%;display:grid;gap:12px;justify-items:center;text-align:center}
+.gate img{width:170px;height:170px;border-radius:50%;box-shadow:0 10px 40px rgb(95 174 46/.25)}
+.gate h1{margin:0;font-size:28px;font-weight:800;line-height:1.2}
+.gate p{margin:0;color:#b9c2ba}
+.gate .box{width:100%;background:#181c22;border:1px solid #2a3038;border-radius:18px;padding:18px;text-align:start;color:#fff}
+.gate .f input{background:#0f1216;border-color:#2e343c;color:#fff}
+.gate .lnk{color:#a9d68a;font-weight:700;min-height:44px}
+.gate .warn{color:#ff8a80}
+</style>
+<nav class="bn" id="nav" hidden><div id="navIn"></div></nav>
+<div class="ov" id="ov" hidden><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
+<div class="gate" id="gate"><div id="gateIn"><img src="logo.png" alt=""><p>جاري التحميل…</p></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<style>
+.lc{position:relative;border-radius:22px;padding:18px;color:#fff;background:linear-gradient(145deg,#1b2a12 0%,#10131a 70%);border:1px solid #2c3b22;overflow:hidden;margin-top:16px}
+.lc::after{content:"";position:absolute;inset:auto -40px -60px auto;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgb(95 174 46/.35),transparent 70%)}
+.lch{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.lch img{width:54px;height:54px;border-radius:50%}
+.lch b{display:block;font-size:19px;line-height:1.2}
+.lch small{color:#a9d68a}
+.st{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0 12px;position:relative;z-index:1}
+.st span{aspect-ratio:1;border-radius:50%;border:2px dashed #3d4a35;display:grid;place-items:center;font-weight:800;color:#5d6b55;font-size:15px}
+.st span.on{background:var(--grn);border:0;color:#fff;box-shadow:0 4px 14px rgb(95 174 46/.45)}
+.st span.gift{border-color:var(--org);color:var(--org)}
+.st span.gift.on{background:var(--org);color:#1b1200}
+.st span.pop{animation:pop .6s ease-out}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.18)}100%{transform:none}}
+.lcf{display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative;z-index:1;font-weight:700}
+.lcf .r{color:#ffcf7a}
+.qr{background:#fff;border-radius:18px;padding:14px;display:grid;justify-items:center;gap:6px;margin-top:14px}
+.qr svg{width:200px;height:200px}
+.qr small{color:#555;font-size:13px}
+.giftbox{margin-top:14px;background:var(--org-s);border:1.5px solid var(--org);border-radius:16px;padding:14px;text-align:center;font-weight:800;color:var(--ink)}
+.row2{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.row2 .btn{flex:1}
+.posts{display:grid;gap:12px}
+.post{overflow:hidden}
+.post img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--sf2)}
+.post .pb{padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.post b{font-size:17px;display:block;line-height:1.3}
+.post .pr{font-weight:800;color:var(--grn-d);font-size:18px;white-space:nowrap}
+.post s{color:var(--mute);font-size:14px;display:block;text-align:end}
+.tag{display:inline-block;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:800;background:var(--org-s);color:var(--org)}
+.tag.n{background:var(--grn-s);color:var(--grn-d)}
+.empty{text-align:center;padding:30px 16px;color:var(--mute)}
+.info{display:grid;gap:10px}
+.il{display:flex;align-items:center;gap:12px;padding:14px;text-decoration:none;color:inherit}
+.il .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--grn-s);color:var(--grn-d);flex:none}
+.il b{display:block}.il small{color:var(--mute)}
+</style>
+
+<style>
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.kp div{padding:12px;text-align:center}
+.kp b{display:block;font-size:24px;font-weight:800}
+.kp span{font-size:13px;color:var(--mute)}
+.scan{display:grid;gap:12px}
+.scan .btn{min-height:84px;font-size:19px;border-radius:18px}
+.scan .btn svg{width:30px;height:30px}
+.srch{display:flex;align-items:center;gap:8px;background:var(--sf);border:1.5px solid var(--line);border-radius:14px;padding:0 12px;min-height:50px;margin-bottom:12px;color:var(--mute)}
+.srch input{flex:1;border:0;background:none;outline:0;font-size:16px;min-height:46px;color:var(--ink)}
+.cl{overflow:hidden}
+.cr{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);width:100%;text-align:start}
+.cr:first-child{border:0}
+.cr .av{width:42px;height:42px;border-radius:50%;background:var(--grn-s);color:var(--grn-d);display:grid;place-items:center;font-weight:800;flex:none}
+.cr .m{flex:1}.cr .m b{display:block;line-height:1.25}.cr .m small{color:var(--mute)}
+.cr .s{font-weight:800;text-align:end}.cr .s small{display:block;font-weight:600;color:var(--mute);font-size:12px}
+.bar{height:5px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden;max-width:160px}.bar i{display:block;height:100%;background:var(--grn)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:14px;background:var(--sf2);padding:4px;border-radius:12px;border:1px solid var(--line)}
+.seg button{min-height:42px;border-radius:9px;font-weight:700;color:var(--mute)}
+.seg button.on{background:var(--sf);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.15)}
+.pi{display:flex;gap:10px;align-items:center;padding:10px;border-top:1px solid var(--line)}
+.pi:first-child{border:0}
+.pi img{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--sf2);flex:none}
+.pi div{flex:1}.pi small{color:var(--mute)}
+.x{width:44px;height:44px;border-radius:10px;color:var(--mute);display:grid;place-items:center;flex:none}
+.prev{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:12px}
+.vid{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;background:#000}
+.pulse{width:120px;height:120px;border-radius:50%;margin:20px auto;display:grid;place-items:center;background:var(--grn-s);color:var(--grn-d);animation:pl 1.4s infinite}
+.pulse svg{width:56px;height:56px}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgb(95 174 46/.5)}100%{box-shadow:0 0 0 30px rgb(95 174 46/0)}}
+.big{font-size:44px;font-weight:800;text-align:center;line-height:1}
+.help ol{margin:0;padding-inline-start:20px}.help li{margin-bottom:6px;font-size:14px}
+</style>
+
+<script src="config.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const pad=n=>String(n).padStart(2,'0');
+const fd=ts=>{const d=new Date(ts);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fmt=n=>Math.round(Number(n)||0).toLocaleString('en-US');
+const GOAL=10,FBV='10.12.2';
+const G=n=>import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${n}.js`);
+const IC={
+ card:'<svg class="i" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>',
+ news:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.6 5.4 5.9.9-4.3 4.1 1 5.9L12 16.6 6.8 19.3l1-5.9L3.5 9.3l5.9-.9z"/></svg>',
+ promo:'<svg class="i" viewBox="0 0 24 24"><path d="M3 12l9-9h8v8l-9 9z"/><circle cx="15.5" cy="8.5" r="1.5"/></svg>',
+ shop:'<svg class="i" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M4 9h16v11H4zM9 20v-6h6v6"/></svg>',
+ scan:'<svg class="i" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>',
+ users:'<svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20c0-2.8-1.6-4.8-4-5.6"/></svg>',
+ pub:'<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+ nfc:'<svg class="i" viewBox="0 0 24 24"><path d="M6 8a9 9 0 0 1 0 8M9.5 6a13 13 0 0 1 0 12M13 4a17 17 0 0 1 0 16M17 7v10"/></svg>',
+ qr:'<svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M17 20h4M20 17v4"/></svg>',
+ bell:'<svg class="i" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg>',
+ pin:'<svg class="i" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>',
+ clock:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ wa:'<svg class="i" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
+ tt:'<svg class="i" viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3-3.46M14 3c.5 2.5 2.3 4.2 5 4.5"/></svg>',
+ gift:'<svg class="i" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10.5 3.5 8 4.5 9 8 12 8zm0 0s1.5-4.5 4-3.5S15 8 12 8z"/></svg>',
+ cart:'<svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 8H7"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>',
+ out:'<svg class="i" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>',
+ x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+};
+
+let fbApp,fs,fx,ax,auth,me=null,role=null,cust=null,custs={},posts=[],store={},unsubs=[],view='card',tTimer=0,msgReady=false;
+const STORE0={address:'',maps:'',hours:'',wa:'213660320116',tiktok:'https://www.tiktok.com/@aymen.benzahra8'};
+
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tTimer);tTimer=setTimeout(()=>t.hidden=true,3200)}
+function open(h){$('#sh').innerHTML=h;$('#ov').hidden=false}
+function close(){$('#ov').hidden=true;$('#sh').innerHTML='';stopScan()}
+const waL=(n,t)=>'https://wa.me/'+String(n||'').replace(/\D/g,'').replace(/^0/,'213')+(t?'?text='+encodeURIComponent(t):'');
+const telOk=p=>/^0[567]\d{8}$/.test(String(p).replace(/\s/g,''));
+const stampsHTML=(n,anim)=>`<div class="st">${Array.from({length:GOAL},(_,i)=>`<span class="${i<n?'on':''} ${i===GOAL-1?'gift':''} ${anim&&i===n-1?'pop':''}">${i<n?(i===GOAL-1?IC.gift.replace('class="i"','width="55%" height="55%"'):IC.cart):(i===GOAL-1?IC.gift.replace('class="i"','width="50%" height="50%"'):i+1)}</span>`).join('')}</div>`;
+
+/* ---------- gates ---------- */
+let gMode='';
+function gate(k,msg){
+ gMode=k;const g=$('#gate'),x=$('#gateIn');
+ if(!k){g.hidden=true;return}
+ const logo='<img src="logo.png" alt="Épicerie Aymen">';
+ const H={
+  loading:`${logo}<p>${msg||'جاري التحميل…'}</p>`,
+  setup:`${logo}<h1>التطبيق ما زال ما تربطش</h1><p>حط معلومات Firebase في config.js.</p>`,
+  offline:`${logo}<h1>ما كانش الإنترنت</h1><p>أول مرة لازم الإنترنت.</p><button class="btn w" data-act="reload">عاود جرب</button>`,
+  welcome:`${logo}<h1>بطاقة الوفاء<br>Épicerie Aymen</h1><p>كل شرية = تامبون. <b style="color:#ffcf7a">${GOAL} تامبونات = هدية 🎁</b></p>
+   <div class="box"><label class="f">الاسم واللقب<input id="rN" autocomplete="name" placeholder="مثلاً: محمد بن علي"></label>
+   <label class="f">رقم الهاتف<input id="rP" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="0550 00 00 00"></label>
+   <p class="warn" id="rW"></p><button class="btn w" data-act="register" id="rB">أنشئ بطاقتي</button></div>
+   <button class="lnk" data-act="adminGate">دخول صاحب المحل</button>`,
+  admin:`${logo}<h1>دخول صاحب المحل</h1>
+   <div class="box"><label class="f">البريد الإلكتروني<input id="aE" type="email" dir="ltr" autocomplete="email"></label>
+   <label class="f">كلمة السر<input id="aP" type="password" dir="ltr" autocomplete="current-password"></label>
+   <p class="warn" id="aW"></p><button class="btn w" data-act="adminLogin" id="aB">دخول</button></div>
+   <button class="lnk" data-act="welcome">رجوع لبطاقة الزبون</button>`,
+  notadmin:`${logo}<h1>هذا الحساب ماشي صاحب المحل</h1><p class="num">${esc(me?.email||'')}</p><button class="btn w o" data-act="logout">خروج</button>`
+ };
+ x.innerHTML=H[k];g.hidden=false;
+}
+const AE={'auth/invalid-credential':'الإيميل ولا كلمة السر غالطين','auth/invalid-email':'الإيميل ماشي صحيح','auth/network-request-failed':'ما كانش الإنترنت','auth/too-many-requests':'محاولات بزاف، استنى شوية','auth/operation-not-allowed':'هذي الطريقة ما تفعّلتش في Firebase','auth/admin-restricted-operation':'الدخول بلا إيميل (Anonyme) ما تفعّلش في Firebase'};
+const aErr=e=>AE[e?.code]||('خطأ: '+(e?.code||e?.message||''));
+
+/* ---------- nav ---------- */
+const NAVC=[['card','بطاقتي',IC.card],['news','الجديد',IC.news],['promo','العروض',IC.promo],['shop','المحل',IC.shop]];
+const NAVA=[['scan','مسح',IC.scan],['custs','الزبائن',IC.users],['pub','النشر',IC.pub],['shop','المحل',IC.shop]];
+function nav(){const L=role==='admin'?NAVA:NAVC;$('#navIn').innerHTML=L.map(([v,n,i])=>`<button data-act="go" data-v="${v}" class="${view===v?'on':''}">${i}<span>${n}</span></button>`).join('');$('#nav').hidden=false}
+
+/* ---------- render ---------- */
+let lastStamps=null;
+function render(){
+ if(!role)return;nav();
+ $('#tbMode').hidden=role!=='admin';$('#tbSub').textContent=role==='admin'?'لوحة صاحب المحل':'بطاقة الوفاء';
+ const m=$('#main');
+ if(role==='cust'){
+  if(view==='card')m.innerHTML=vCard();
+  if(view==='news')m.innerHTML=vPosts('new');
+  if(view==='promo')m.innerHTML=vPosts('promo');
+  if(view==='shop')m.innerHTML=vShop();
+  if(view==='card')drawQR();
+ }else{
+  if(view==='scan')m.innerHTML=vScan();
+  if(view==='custs')m.innerHTML=vCusts();
+  if(view==='pub')m.innerHTML=vPub();
+  if(view==='shop')m.innerHTML=vShopAdmin();
+ }
+}
+function vCard(){
+ if(!cust)return '<div class="empty">جاري التحميل…</div>';
+ const n=Math.min(cust.stamps||0,GOAL),left=GOAL-n,anim=lastStamps!==null&&n>lastStamps;lastStamps=n;
+ const notif=('Notification' in window)&&cfg().vapidKey;
+ return `<div class="lc"><div class="lch"><img src="logo.png" alt=""><div><b>${esc(cust.name)}</b><small class="num">${esc(cust.phone)}</small></div></div>
+ ${stampsHTML(n,anim)}
+ <div class="lcf"><span>${n>=GOAL?'🎁 عندك هدية!':'باقيلك <span class="num">'+left+'</span> للهدية'}</span><span class="r">${cust.rewards?'هدايا: <span class="num">'+cust.rewards+'</span>':''}</span></div></div>
+ ${n>=GOAL?'<div class="giftbox">🎉 مبروك! وري هذي البطاقة لصاحب المحل باش تاخذ الهدية ديالك.</div>':left<=3&&n>0?`<div class="giftbox">قربت! باقيلك غير <span class="num">${left}</span> ${left===1?'تامبون':'تامبونات'} 🎁</div>`:''}
+ <div class="qr"><div id="qrBox" aria-label="رمز QR ديال البطاقة"></div><small>وري هذا الرمز ولا بطاقة NFC عند الخلاص</small></div>
+ <div class="row2">${notif?(Notification.permission==='granted'&&cust.token?`<span class="btn o" style="flex:1">${IC.bell}الإشعارات مفعّلة ✓</span>`:`<button class="btn org" data-act="notif">${IC.bell}فعّل الإشعارات</button>`):''}</div>
+ <p class="mute" style="text-align:center;margin-top:14px">ما تمسحش التطبيق باش ما تضيعش البطاقة ديالك.</p>`;
+}
+function activePosts(t){const d=today();return posts.filter(p=>p.type===t&&(t!=='promo'||!p.until||p.until>=d))}
+function postHTML(p){return `<article class="card post">${p.img?`<img src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy">`:''}<div class="pb"><div><span class="tag ${p.type==='new'?'n':''}">${p.type==='new'?'جديد':'عرض'}</span><b>${esc(p.title)}</b>${p.text?`<p class="mute">${esc(p.text)}</p>`:''}${p.until?`<p class="mute">حتى <span class="num">${esc(p.until.split('-').reverse().join('/'))}</span></p>`:''}</div>${p.price?`<div><span class="pr"><span class="num">${fmt(p.price)}</span> دج</span>${p.old?`<s><span class="num">${fmt(p.old)}</span> دج</s>`:''}</div>`:''}</div></article>`}
+function vPosts(t){const L=activePosts(t);return `<h2>${t==='new'?'الجديد في المحل':'العروض'}</h2>${L.length?`<div class="posts">${L.map(postHTML).join('')}</div>`:`<div class="empty card">${t==='new'?'ما كاين حتى منتوج جديد ضرك.':'ما كاين حتى عرض ضرك.'}</div>`}`}
+function vShop(){const s={...STORE0,...store};return `<h2>المحل</h2><div class="info">
+ ${s.address?`<a class="card il" ${s.maps?`href="${esc(safeUrl(s.maps))}" target="_blank" rel="noopener"`:''}><span class="ic">${IC.pin}</span><div><b>العنوان</b><small>${esc(s.address)}</small></div></a>`:''}
+ ${s.hours?`<div class="card il"><span class="ic">${IC.clock}</span><div><b>أوقات العمل</b><small>${esc(s.hours)}</small></div></div>`:''}
+ ${s.wa?`<a class="card il" href="${waL(s.wa,'السلام عليكم')}" target="_blank" rel="noopener"><span class="ic">${IC.wa}</span><div><b>واتساب</b><small class="num">${esc(s.wa)}</small></div></a>`:''}
+ ${s.tiktok?`<a class="card il" href="${esc(safeUrl(s.tiktok))}" target="_blank" rel="noopener"><span class="ic">${IC.tt}</span><div><b>TikTok</b><small>شوف الفيديوهات ديالنا</small></div></a>`:''}
+ <button class="card il" data-act="logout" style="text-align:start"><span class="ic">${IC.out}</span><div><b>خروج</b><small>البطاقة تضيع إذا ما كانتش مربوطة بـ NFC</small></div></button></div>`}
+const safeUrl=u=>/^https:\/\//i.test(String(u))?u:'#';
+
+/* admin views */
+function vScan(){
+ const L=Object.values(custs),ready=L.filter(c=>(c.stamps||0)>=GOAL).length;
+ const nfc='NDEFReader' in window;
+ return `<div class="kp"><div class="card"><b class="num">${L.length}</b><span>زبون</span></div><div class="card"><b class="num">${L.reduce((s,c)=>s+(c.total||0),0)}</b><span>تامبون</span></div><div class="card"><b class="num" style="color:var(--org)">${ready}</b><span>هدية جاهزة</span></div></div>
+ <div class="scan">${nfc?`<button class="btn" data-act="nfcScan">${IC.nfc}مسح بطاقة NFC</button>`:''}<button class="btn ${nfc?'o':''}" data-act="qrScan">${IC.qr}مسح QR الزبون</button></div>
+ ${nfc?'':'<p class="mute" style="margin-top:10px">NFC ما يخدمش في هذا التلفون ولا المتصفح. استعمل QR.</p>'}
+ <h2>آخر الزبائن</h2>${custList(L.sort((a,b)=>(b.lastTs||0)-(a.lastTs||0)).slice(0,5))}`;
+}
+function custList(L){return L.length?`<div class="card cl">${L.map(c=>{const n=Math.min(c.stamps||0,GOAL);return `<button class="cr" data-act="cust" data-id="${esc(c.id)}"><span class="av">${esc((c.name||'?').trim()[0]||'?')}</span><span class="m"><b>${esc(c.name)}</b><small class="num">${esc(c.phone)}</small><span class="bar" style="display:block"><i style="width:${n*10}%"></i></span></span><span class="s">${n>=GOAL?'🎁':`<span class="num">${n}/${GOAL}</span>`}<small>${c.rewards?'هدايا '+c.rewards:''}</small></span></button>`}).join('')}</div>`:'<div class="empty card">ما كاين حتى زبون.</div>'}
+function vCusts(){
+ const q=($('#cq')?.value||'').trim().toLowerCase(),keep=document.activeElement?.id==='cq';
+ const L=Object.values(custs).filter(c=>!q||(c.name+' '+c.phone).toLowerCase().includes(q)).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+ setTimeout(()=>{if(keep){const i=$('#cq');i?.focus();i?.setSelectionRange(i.value.length,i.value.length)}});
+ return `<h2>الزبائن <span class="num mute">${Object.keys(custs).length}</span></h2><label class="srch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cq" type="search" placeholder="ابحث بالاسم ولا الهاتف" value="${esc(q)}"></label>${custList(L)}`;
+}
+let pubT='new',pubImg='';
+function vPub(){
+ return `<h2>انشر جديد</h2><div class="card" style="padding:16px">
+ <div class="seg"><button data-act="pubT" data-t="new" class="${pubT==='new'?'on':''}">منتوج جديد</button><button data-act="pubT" data-t="promo" class="${pubT==='promo'?'on':''}">عرض / تخفيض</button></div>
+ ${pubImg?`<img class="prev" src="${pubImg}" alt="">`:''}
+ <label class="f">صورة<input id="pI" type="file" accept="image/*"></label>
+ <label class="f">الاسم<input id="pN" placeholder="مثلاً: زيت سيم 5 لتر"></label>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="f">السعر (دج)<input id="pP" inputmode="decimal" dir="ltr"></label>${pubT==='promo'?'<label class="f">السعر القديم<input id="pO" inputmode="decimal" dir="ltr"></label>':'<span></span>'}</div>
+ ${pubT==='promo'?`<label class="f">العرض حتى<input id="pU" type="date" min="${today()}"></label>`:''}
+ <label class="f">وصف قصير (اختياري)<input id="pT"></label>
+ <p class="warn" id="pW"></p><button class="btn w" data-act="publish" id="pB">${IC.pub}انشر</button>
+ <p class="mute" style="margin-top:10px">يبان للزبائن في «${pubT==='new'?'الجديد':'العروض'}». باش يوصلهم إشعار، شوف «المحل ← كيفاش نبعث إشعار».</p></div>
+ <h2>المنشورات</h2>${posts.length?`<div class="card">${posts.map(p=>`<div class="pi">${p.img?`<img src="${esc(p.img)}" alt="">`:'<span style="width:56px"></span>'}<div><b>${esc(p.title)}</b><br><small>${p.type==='new'?'جديد':'عرض'} · <span class="num">${fd(p.ts)}</span>${p.price?' · <span class="num">'+fmt(p.price)+'</span> دج':''}</small></div><button class="x" data-act="delPost" data-id="${esc(p.id)}" aria-label="مسح">${IC.x}</button></div>`).join('')}</div>`:'<div class="empty card">ما كاين حتى منشور.</div>'}`;
+}
+function vShopAdmin(){const s={...STORE0,...store};return `<h2>معلومات المحل</h2><div class="card" style="padding:16px">
+ <label class="f">العنوان<input id="sA" value="${esc(s.address)}" placeholder="الحي، البلدية، الولاية"></label>
+ <label class="f">رابط Google Maps<input id="sM" dir="ltr" value="${esc(s.maps)}" placeholder="https://maps.app.goo.gl/..."></label>
+ <label class="f">أوقات العمل<input id="sH" value="${esc(s.hours)}" placeholder="كل يوم من 7:00 حتى 22:00"></label>
+ <label class="f">واتساب<input id="sW" dir="ltr" inputmode="tel" value="${esc(s.wa)}"></label>
+ <label class="f">TikTok<input id="sT" dir="ltr" value="${esc(s.tiktok)}"></label>
+ <button class="btn w" data-act="saveStore">حفظ</button></div>
+ <h2>كيفاش نبعث إشعار</h2><div class="card help" style="padding:16px"><ol>
+ <li>افتح <b>console.firebase.google.com</b> ← المشروع.</li>
+ <li>☰ ← <b>Messaging</b> ← <b>Nouvelle campagne</b> ← <b>Notifications</b>.</li>
+ <li>اكتب العنوان والنص (مثلاً: «وصل زيت سيم 🛢️ بـ 1200 دج»)، وتقدر تحط رابط صورة.</li>
+ <li><b>Cible</b> ← اختار التطبيق <b>Épicerie Aymen (Web)</b>.</li>
+ <li><b>Planification</b> ← <b>Maintenant</b> ← <b>Publier</b>.</li></ol>
+ <p class="mute">يوصل الإشعار لكل زبون فعّل الإشعارات، حتى والتطبيق مسكّر.</p></div>
+ <div style="margin-top:14px"><button class="btn w o" data-act="logout">${IC.out}خروج</button></div>`}
+
+/* customer sheet (admin) */
+let curC=null;
+function custSheet(id){
+ const c=custs[id];if(!c){toast('ما لقيناش هذا الزبون');return}
+ curC=id;const n=Math.min(c.stamps||0,GOAL),nfc='NDEFReader' in window;
+ open(`<h3>${esc(c.name)}</h3><p class="mute"><a class="num" href="tel:${esc(c.phone)}" style="color:inherit">${esc(c.phone)}</a>${c.rewards?' · هدايا: '+c.rewards:''}${c.nfc?' · بطاقة NFC ✓':''}</p>
+ <div class="lc" style="margin-top:12px">${stampsHTML(n)}<div class="lcf"><span>${n>=GOAL?'🎁 الهدية جاهزة':'<span class="num">'+n+'/'+GOAL+'</span>'}</span></div></div>
+ <div style="display:grid;gap:8px;margin-top:14px">
+ ${n>=GOAL?`<button class="btn org w" data-act="giveGift">${IC.gift}سلّم الهدية</button>`:`<button class="btn w" data-act="addStamp" style="min-height:64px;font-size:20px">+1 تامبون</button>`}
+ <div class="row2" style="margin:0"><button class="btn o" data-act="subStamp">−1</button>${nfc?`<button class="btn o" data-act="nfcLink">${IC.nfc}${c.nfc?'بدّل البطاقة':'ربط بطاقة NFC'}</button>`:''}<a class="btn o" href="${waL(c.phone,'السلام عليكم '+c.name+'، عندك '+n+' تامبونات في بطاقة الوفاء ديال Épicerie Aymen. باقيلك '+Math.max(0,GOAL-n)+' للهدية 🎁')}" target="_blank" rel="noopener">${IC.wa}تذكير</a></div>
+ <button class="btn dz w" data-act="delCust">مسح الزبون</button><button class="btn o w" data-act="close">إغلاق</button></div>`);
+}
+
+/* ---------- data ---------- */
+function cfg(){return typeof firebaseConfig!=='undefined'?firebaseConfig:{}}
+const D=p=>fx.doc(fs,p);
+async function start(u){
+ me=u;unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];
+ unsubs.push(fx.onSnapshot(D('aymen_store/info'),s=>{store=s.exists()?s.data():{};if(view==='shop')render()},()=>{}));
+ unsubs.push(fx.onSnapshot(fx.query(fx.collection(fs,'aymen_posts'),fx.orderBy('ts','desc'),fx.limit(40)),s=>{posts=s.docs.map(d=>({id:d.id,...d.data()}));if(['news','promo','pub'].includes(view))render()},()=>{}));
+ if(u.isAnonymous){
+  gate('loading');
+  unsubs.push(fx.onSnapshot(D('aymen_customers/'+u.uid),s=>{
+   if(!s.exists()){role=null;$('#nav').hidden=true;gate('welcome');const n=localStorage.getItem('ay_name'),p=localStorage.getItem('ay_phone');if(n){$('#rN').value=n;$('#rP').value=p||''}return}
+   const was=cust?.stamps;cust=s.data();role='cust';gate(null);
+   if(was!=null&&cust.stamps>was&&view==='card')toast('تزادلك تامبون ✓');
+   if(['card','shop'].includes(view)||!was)render();
+  },e=>{gate('offline')}));
+  initMsg();
+ }else{
+  gate('loading','جاري التحقق…');
+  let ok=false;try{ok=(await fx.getDoc(D('aymen_admins/'+u.email))).exists()}catch(e){}
+  if(!ok){role=null;gate('notadmin');return}
+  role='admin';view='scan';gate(null);render();
+  unsubs.push(fx.onSnapshot(fx.collection(fs,'aymen_customers'),s=>{custs={};s.docs.forEach(d=>custs[d.id]={id:d.id,...d.data(),lastTs:d.data().last?.toMillis?.()||d.data().createdAt?.toMillis?.()||0});if(view!=='pub'&&view!=='shop')render();if(curC&&!$('#ov').hidden&&custs[curC])custSheet(curC)},()=>{}));
+ }
+}
+async function register(){
+ const n=$('#rN').value.trim(),p=$('#rP').value.replace(/\s/g,''),w=$('#rW');w.textContent='';
+ if(n.length<2){w.textContent='اكتب الاسم ديالك';return}
+ if(!telOk(p)){w.textContent='اكتب رقم هاتف صحيح (10 أرقام، يبدا بـ 05، 06 ولا 07)';return}
+ const b=$('#rB');b.disabled=true;
+ try{
+  localStorage.setItem('ay_name',n);localStorage.setItem('ay_phone',p);
+  let u=auth.currentUser;if(!u)u=(await ax.signInAnonymously(auth)).user;
+  await fx.setDoc(D('aymen_customers/'+u.uid),{name:n,phone:p.replace(/(\d{4})(\d{2})(\d{2})(\d{2})/,'$1 $2 $3 $4'),stamps:0,rewards:0,total:0,createdAt:fx.serverTimestamp()});
+  view='card';
+ }catch(e){w.textContent=aErr(e)}finally{if(b.isConnected)b.disabled=false}
+}
+
+/* ---------- QR ---------- */
+let qrLib=null;
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)})}
+async function drawQR(){
+ const box=$('#qrBox');if(!box||!me)return;
+ try{if(!window.qrcode)await loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js');
+  const q=qrcode(0,'M');q.addData('AYMEN:'+me.uid);q.make();box.innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){box.textContent='ما قدرناش نرسمو QR، شوف الإنترنت'}
+}
+let stream=null,scanOn=false,nfcAbort=null;
+function stopScan(){scanOn=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(nfcAbort){try{nfcAbort.abort()}catch(e){}nfcAbort=null}}
+async function qrScan(){
+ open(`<h3>امسح QR الزبون</h3><video class="vid" id="vid" playsinline muted></video><p class="warn" id="qW"></p><button class="btn o w" data-act="close">إلغاء</button>`);
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){$('#qW').textContent='ما قدرناش نحلو الكاميرا. سمح للتطبيق بالكاميرا.';return}
+ const v=$('#vid');v.srcObject=stream;await v.play().catch(()=>{});scanOn=true;
+ let det=null;
+ if('BarcodeDetector' in window){try{const f=await BarcodeDetector.getSupportedFormats();if(f.includes('qr_code'))det=new BarcodeDetector({formats:['qr_code']})}catch(e){}}
+ if(!det){try{if(!window.jsQR)await loadScript('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js')}catch(e){$('#qW').textContent='ما قدرناش نحملو قارئ QR';return}}
+ const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
+ const tick=async()=>{
+  if(!scanOn)return;
+  let txt='';
+  try{if(v.readyState>=2){if(det){const r=await det.detect(v);if(r[0])txt=r[0].rawValue}else{c.width=v.videoWidth;c.height=v.videoHeight;x.drawImage(v,0,0);const r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);if(r)txt=r.data}}}catch(e){}
+  if(txt.startsWith('AYMEN:')){const id=txt.slice(6);stopScan();navigator.vibrate?.(80);if(custs[id])custSheet(id);else{close();toast('هذا الزبون ما كانش في القائمة')}return}
+  setTimeout(tick,180);
+ };tick();
+}
+/* ---------- NFC ---------- */
+async function nfcRead(title){
+ open(`<h3>${title}</h3><div class="pulse">${IC.nfc}</div><p style="text-align:center">قرّب البطاقة من ظهر التلفون…</p><p class="warn" id="nW" style="text-align:center"></p><button class="btn o w" data-act="close">إلغاء</button>`);
+ return new Promise(async res=>{
+  try{nfcAbort=new AbortController();const r=new NDEFReader();await r.scan({signal:nfcAbort.signal});
+   r.onreading=e=>{const sn=(e.serialNumber||'').replace(/:/g,'').toUpperCase();if(!sn){$('#nW').textContent='ما قدرناش نقراو رقم البطاقة';return}navigator.vibrate?.(80);try{nfcAbort.abort()}catch(_){}nfcAbort=null;res(sn)};
+   r.onreadingerror=()=>{$('#nW').textContent='ما قريناش البطاقة، عاود قرّبها'};
+  }catch(e){$('#nW').textContent=e?.name==='NotAllowedError'?'سمح للتطبيق بـ NFC':'NFC ما يخدمش: فعّلو من إعدادات التلفون';res(null)}
+ });
+}
+async function nfcScan(){
+ const sn=await nfcRead('مسح بطاقة NFC');if(!sn)return;
+ try{const s=await fx.getDoc(D('aymen_nfc/'+sn));
+  if(s.exists()&&custs[s.data().uid]){custSheet(s.data().uid);return}
+  open(`<h3>بطاقة جديدة</h3><p class="mute">هذي البطاقة ما زالت ما تربطتش بحتى زبون. اختار الزبون:</p><label class="srch" style="margin-top:12px"><input id="lq" type="search" placeholder="ابحث بالاسم ولا الهاتف"></label><div id="ll">${linkList('',sn)}</div><button class="btn o w" data-act="close" style="margin-top:10px">إلغاء</button>`);
+  $('#lq').oninput=e=>{$('#ll').innerHTML=linkList(e.target.value,sn)};
+ }catch(e){toast('ما قدرناش نقراو: '+(e?.code||''))}
+}
+function linkList(q,sn){q=q.trim().toLowerCase();const L=Object.values(custs).filter(c=>!q||(c.name+' '+c.phone).toLowerCase().includes(q)).slice(0,30);return L.length?`<div class="card cl">${L.map(c=>`<button class="cr" data-act="linkTo" data-id="${esc(c.id)}" data-sn="${esc(sn)}"><span class="av">${esc((c.name||'?')[0])}</span><span class="m"><b>${esc(c.name)}</b><small class="num">${esc(c.phone)}</small></span></button>`).join('')}</div>`:'<p class="mute">ما لقيناش.</p>'}
+async function linkCard(uid,sn){
+ try{await fx.setDoc(D('aymen_nfc/'+sn),{uid,ts:fx.serverTimestamp()});await fx.updateDoc(D('aymen_customers/'+uid),{nfc:sn});toast('تربطت البطاقة بـ '+(custs[uid]?.name||''));custSheet(uid)}catch(e){toast('ما تربطتش: '+(e?.code||''))}
+}
+
+/* ---------- messaging ---------- */
+let msg=null,mx=null;
+async function initMsg(){
+ if(!cfg().vapidKey||!('serviceWorker' in navigator))return;
+ try{mx=await G('messaging');if(!(await mx.isSupported()))return;msg=mx.getMessaging(fbApp);msgReady=true;
+  mx.onMessage(msg,p=>{const n=p.notification||{};toast((n.title||'')+(n.body?' — '+n.body:''))});
+  if(Notification.permission==='granted')saveToken(true);
+ }catch(e){}
+}
+async function saveToken(quiet){
+ try{const reg=await navigator.serviceWorker.ready;const t=await mx.getToken(msg,{vapidKey:cfg().vapidKey,serviceWorkerRegistration:reg});
+  if(t&&cust&&cust.token!==t)await fx.updateDoc(D('aymen_customers/'+me.uid),{token:t});if(!quiet)toast('الإشعارات تفعّلت ✓')}catch(e){if(!quiet)toast('ما قدرناش نفعّلو الإشعارات')}
+}
+async function enableNotif(){
+ if(!msgReady){toast('الإشعارات ما تخدمش في هذا التلفون');return}
+ const p=await Notification.requestPermission();if(p!=='granted'){toast('لازم تسمح بالإشعارات من إعدادات التلفون');return}
+ await saveToken(false);render();
+}
+
+/* ---------- images ---------- */
+function shrink(file,max=720){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.72))};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(file)})}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-act]');
+ if(!b){if(e.target.id==='ov')close();return}
+ const a=b.dataset.act,num=v=>parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'))||0;
+ if(a==='go'){view=b.dataset.v;render();scrollTo(0,0)}
+ else if(a==='reload')location.reload();
+ else if(a==='register')register();
+ else if(a==='adminGate')gate('admin');
+ else if(a==='welcome')gate('welcome');
+ else if(a==='adminLogin'){const w=$('#aW');w.textContent='';$('#aB').disabled=true;try{if(auth.currentUser?.isAnonymous)await ax.signOut(auth);await ax.signInWithEmailAndPassword(auth,$('#aE').value.trim(),$('#aP').value)}catch(err){w.textContent=aErr(err)}finally{const bb=$('#aB');if(bb)bb.disabled=false}}
+ else if(a==='logout'){if(role==='cust'&&!b.dataset.arm){b.dataset.arm=1;b.querySelector('b').textContent='متأكد؟ اضغط مرة أخرى';return}close();unsubs.forEach(f=>{try{f()}catch(_){}});unsubs=[];role=null;cust=null;custs={};$('#nav').hidden=true;$('#main').innerHTML='';await ax.signOut(auth)}
+ else if(a==='close')close();
+ else if(a==='notif')enableNotif();
+ else if(a==='qrScan')qrScan();
+ else if(a==='nfcScan')nfcScan();
+ else if(a==='cust')custSheet(b.dataset.id);
+ else if(a==='linkTo')linkCard(b.dataset.id,b.dataset.sn);
+ else if(a==='nfcLink'){const id=curC;const sn=await nfcRead('قرّب البطاقة الجديدة');if(sn)linkCard(id,sn)}
+ else if(a==='addStamp'||a==='subStamp'||a==='giveGift'){
+  const c=custs[curC];if(!c)return;b.disabled=true;
+  try{
+   if(a==='addStamp')await fx.updateDoc(D('aymen_customers/'+curC),{stamps:fx.increment(1),total:fx.increment(1),last:fx.serverTimestamp()});
+   if(a==='subStamp'){if((c.stamps||0)<=0){b.disabled=false;return}await fx.updateDoc(D('aymen_customers/'+curC),{stamps:fx.increment(-1),total:fx.increment(-1)})}
+   if(a==='giveGift')await fx.updateDoc(D('aymen_customers/'+curC),{stamps:fx.increment(-GOAL),rewards:fx.increment(1),last:fx.serverTimestamp()});
+   navigator.vibrate?.(60);toast(a==='addStamp'?((c.stamps||0)+1>=GOAL?'🎁 الهدية جاهزة لـ '+c.name:'تزاد تامبون لـ '+c.name):a==='giveGift'?'🎁 تسلّمت الهدية':'تنقص تامبون');
+  }catch(err){toast('ما تسجلش: '+(err?.code||''))}
+ }
+ else if(a==='delCust'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='متأكد؟ اضغط مرة أخرى';return}try{const c=custs[curC];if(c?.nfc)await fx.deleteDoc(D('aymen_nfc/'+c.nfc)).catch(()=>{});await fx.deleteDoc(D('aymen_customers/'+curC));close();toast('تمسح الزبون')}catch(err){toast('ما تمسحش')}}
+ else if(a==='pubT'){pubT=b.dataset.t;render()}
+ else if(a==='publish'){
+  const t=$('#pN').value.trim(),w=$('#pW');w.textContent='';if(!t){w.textContent='اكتب اسم المنتوج';return}
+  const p={type:pubT,title:t,price:num($('#pP').value),text:$('#pT').value.trim(),img:pubImg,ts:Date.now()};
+  if(pubT==='promo'){p.old=num($('#pO')?.value);p.until=$('#pU')?.value||''}
+  b.disabled=true;try{await fx.addDoc(fx.collection(fs,'aymen_posts'),p);pubImg='';toast('تنشر ✓ ابعث إشعار للزبائن من Firebase');render()}catch(err){w.textContent='ما تنشرش: '+(err?.code||'')}finally{if(b.isConnected)b.disabled=false}
+ }
+ else if(a==='delPost'){if(!b.dataset.arm){b.dataset.arm=1;b.style.color='var(--red)';toast('اضغط مرة أخرى باش تمسح');return}try{await fx.deleteDoc(D('aymen_posts/'+b.dataset.id));toast('تمسح')}catch(err){toast('ما تمسحش')}}
+ else if(a==='saveStore'){const s={address:$('#sA').value.trim(),maps:$('#sM').value.trim(),hours:$('#sH').value.trim(),wa:$('#sW').value.trim(),tiktok:$('#sT').value.trim()};try{await fx.setDoc(D('aymen_store/info'),s);toast('تحفظ ✓')}catch(err){toast('ما تحفظش: '+(err?.code||''))}}
+});
+document.addEventListener('change',async e=>{if(e.target.id==='pI'&&e.target.files[0]){try{pubImg=await shrink(e.target.files[0]);const keep={n:$('#pN').value,p:$('#pP').value,o:$('#pO')?.value,u:$('#pU')?.value,t:$('#pT').value};render();$('#pN').value=keep.n;$('#pP').value=keep.p;if($('#pO'))$('#pO').value=keep.o||'';if($('#pU'))$('#pU').value=keep.u||'';$('#pT').value=keep.t}catch(err){toast('ما قدرناش نقراو الصورة')}}});
+document.addEventListener('input',e=>{if(e.target.id==='cq')render()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)close();if(e.key==='Enter'&&e.target.tagName==='INPUT'){if(gMode==='welcome'&&e.target.closest('#gate'))register();if(gMode==='admin'&&e.target.closest('#gate'))$('#aB')?.click()}});
+
+/* ---------- boot ---------- */
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+(async()=>{
+ const c=cfg();if(!c.apiKey||String(c.apiKey).includes('XXX')){gate('setup');return}
+ try{
+  const [a,au,f]=await Promise.all([G('app'),G('auth'),G('firestore')]);ax=au;fx=f;
+  const app=a.initializeApp(c);fbApp=app;auth=au.getAuth(app);
+  try{fs=f.initializeFirestore(app,{localCache:f.persistentLocalCache({tabManager:f.persistentMultipleTabManager()})})}catch(e){fs=f.getFirestore(app)}
+  au.onAuthStateChanged(auth,u=>{if(u)start(u);else{role=null;cust=null;$('#nav').hidden=true;gate('welcome')}});
+ }catch(e){gate('offline')}
+})();
+}
+</script>
+</body>
+</html>
