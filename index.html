@@ -181,7 +181,7 @@ const IC={
  x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>'
 };
 
-let cid=null,fbApp,fs,fx,ax,auth,me=null,role=null,cust=null,custs={},posts=[],store={},unsubs=[],view='card',tTimer=0,msgReady=false;
+let logs=[],staff=[],cid=null,fbApp,fs,fx,ax,auth,me=null,role=null,cust=null,custs={},posts=[],store={},unsubs=[],view='card',tTimer=0,msgReady=false;
 const STORE0={address:'',maps:'',hours:'',wa:'213660320116',tiktok:'https://www.tiktok.com/@aymen.benzahra8'};
 
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tTimer);tTimer=setTimeout(()=>t.hidden=true,3200)}
@@ -228,7 +228,7 @@ const aErr=e=>AE[e?.code]||('خطأ: '+(e?.code||e?.message||''));
 
 /* ---------- nav ---------- */
 const NAVC=[['card','بطاقتي',IC.card],['news','الجديد',IC.news],['promo','العروض',IC.promo],['shop','المحل',IC.shop]];
-const NAVA=[['scan','مسح',IC.scan],['custs','الزبائن',IC.users],['pub','النشر',IC.pub],['shop','المحل',IC.shop]];
+const NAVA=[['scan','مسح',IC.scan],['custs','الزبائن',IC.users],['stats','الأرقام','<svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'],['pub','النشر',IC.pub],['shop','المحل',IC.shop]];
 function nav(){const L=role==='admin'?NAVA:NAVC;$('#navIn').innerHTML=L.map(([v,n,i])=>`<button data-act="go" data-v="${v}" class="${view===v?'on':''}">${i}<span>${n}</span></button>`).join('');$('#nav').hidden=false}
 
 /* ---------- render ---------- */
@@ -248,6 +248,7 @@ function render(){
   if(view==='custs')m.innerHTML=vCusts();
   if(view==='pub')m.innerHTML=vPub();
   if(view==='shop')m.innerHTML=vShopAdmin();
+  if(view==='stats')m.innerHTML=vStats();
  }
 }
 function vCard(){
@@ -259,6 +260,7 @@ function vCard(){
  <div class="lcf"><span>${n>=GOAL?'🎁 عندك هدية!':'باقيلك <span class="num">'+left+'</span> للهدية'}</span><span class="r">${cust.rewards?'هدايا: <span class="num">'+cust.rewards+'</span>':''}</span></div></div>
  ${n>=GOAL?'<div class="giftbox">🎉 مبروك! وري هذي البطاقة لصاحب المحل باش تاخذ الهدية ديالك.</div>':left<=3&&n>0?`<div class="giftbox">قربت! باقيلك غير <span class="num">${left}</span> ${left===1?'تامبون':'تامبونات'} 🎁</div>`:''}
  <div class="qr"><div id="qrBox" aria-label="رمز QR ديال البطاقة"></div><small>وري هذا الرمز ولا بطاقة NFC عند الخلاص</small></div>
+ ${cfg().pushUrl&&n<GOAL?`<button class="btn w" data-act="codeSheet" style="margin-top:12px">🏪 زيد تامبون بكود الحانوت</button>`:''}
  <button class="btn o w" data-act="cardImg" style="margin-top:12px">📥 حمّل البطاقة (صورة)</button>
  <div class="row2">${notif?(Notification.permission==='granted'&&cust.token?`<span class="btn o" style="flex:1">${IC.bell}الإشعارات مفعّلة ✓</span>`:`<button class="btn org" data-act="notif">${IC.bell}فعّل الإشعارات</button>`):''}</div>
  ${cust.lk?'':`<div class="giftbox" style="margin-top:12px">🔐 حط رمز سري باش ما تضيعش البطاقة إذا بدلت التلفون.<button class="btn org w" data-act="pinMe" style="margin-top:10px">حط الرمز السري</button></div>`}
@@ -324,6 +326,11 @@ function vShopAdmin(){const s={...STORE0,...store};return `<h2>معلومات ا
  <li><b>Cible</b> ← اختار التطبيق <b>Épicerie Aymen (Web)</b>.</li>
  <li><b>Planification</b> ← <b>Maintenant</b> ← <b>Publier</b>.</li></ol>
  <p class="mute">يوصل الإشعار لكل زبون فعّل الإشعارات، حتى والتطبيق مسكّر.</p></div>`}
+ <h2>الخدامين (كود الحانوت)</h2><div class="card" style="padding:16px">
+ <p class="mute" style="margin-top:0">كل خدام عندو كود من 4 أرقام. يكتبو في تلفون الزبون باش يزيدلو تامبون، وتشوف شكون عطاه في «الأرقام».</p>
+ ${staff.length?staff.map(x=>`<div class="pi" style="padding:8px 0"><span style="width:8px"></span><div><b>${esc(x.name)}</b><br><small class="mute">كود: ••••</small></div><button class="x" data-act="delStaff" data-id="${esc(x.id)}" aria-label="مسح">${IC.x}</button></div>`).join(''):'<p class="mute">ما زال ما زدت حتى خدام.</p>'}
+ <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:10px;margin-top:10px"><label class="f">الاسم<input id="sfN" placeholder="مثلاً: Aymen"></label><label class="f">الكود<input id="sfC" inputmode="numeric" maxlength="4" dir="ltr" placeholder="••••"></label></div>
+ <p class="warn" id="sfW"></p><button class="btn w" data-act="addStaff">+ زيد خدام</button></div>
  <div style="margin-top:14px"><button class="btn w o" data-act="logout">${IC.out}خروج</button></div>`}
 
 /* customer sheet (admin) */
@@ -364,6 +371,8 @@ async function start(u){
   let ok=false;try{ok=(await fx.getDoc(D('aymen_admins/'+u.email))).exists()}catch(e){}
   if(!ok){role=null;gate('notadmin');return}
   role='admin';view='scan';gate(null);render();
+  unsubs.push(fx.onSnapshot(fx.query(fx.collection(fs,'aymen_log'),fx.orderBy('ts','desc'),fx.limit(1000)),s=>{logs=s.docs.map(d=>({id:d.id,...d.data()}));if(view==='stats')render()},()=>{}));
+  unsubs.push(fx.onSnapshot(fx.collection(fs,'aymen_staff'),s=>{staff=s.docs.map(d=>({id:d.id,...d.data()}));if(view==='shop')render()},()=>{}));
   unsubs.push(fx.onSnapshot(fx.collection(fs,'aymen_customers'),s=>{custs={};s.docs.forEach(d=>custs[d.id]={id:d.id,...d.data(),lastTs:d.data().last?.toMillis?.()||d.data().createdAt?.toMillis?.()||0});if(view!=='pub'&&view!=='shop')render();if(curC&&!$('#ov').hidden&&custs[curC])custSheet(curC)},()=>{}));
  }
 }
@@ -418,6 +427,44 @@ function pinSheet(id,adminMode){open(`<h3>${adminMode?'رمز سري جديد ل
 /* ---------- QR ---------- */
 let qrLib=null;
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)})}
+function addLog(c,type){fx.addDoc(fx.collection(fs,'aymen_log'),{cid:c.id||curC,name:c.name||'',by:'Aymen',type,ts:fx.serverTimestamp()}).catch(()=>{})}
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function addStaff(){
+ const n=$('#sfN').value.trim(),k=$('#sfC').value.trim(),w=$('#sfW');w.textContent='';
+ if(!n){w.textContent='اكتب الاسم';return}if(!pinOk(k)){w.textContent='الكود 4 أرقام';return}
+ const h=await sha('staff|'+k);if(staff.some(x=>x.h===h)){w.textContent='هذا الكود مستعمل، اختار واحد آخر';return}
+ try{await fx.addDoc(fx.collection(fs,'aymen_staff'),{name:n,h,ts:fx.serverTimestamp()});toast('تزاد '+n+' ✓')}catch(e){w.textContent='ما تزادش: '+(e?.code||'')}
+}
+function codeSheet(){open(`<h3>🏪 كود الحانوت</h3><p class="mute">عطي التلفون للخدام، يكتب الكود ديالو باش يزيدلك تامبون.</p>
+ <label class="f">الكود (4 أرقام)<input id="scC" type="password" inputmode="numeric" maxlength="4" dir="ltr" autocomplete="off" style="font-size:28px;letter-spacing:12px;text-align:center"></label>
+ <p class="warn" id="scW"></p><button class="btn w" data-act="stampCode" id="scB" style="min-height:58px;font-size:19px">+1 تامبون</button><button class="btn o w" data-act="close" style="margin-top:8px">إلغاء</button>`);setTimeout(()=>$('#scC')?.focus(),50)}
+const SCE={'bad-code':'الكود غالط','locked':'محاولات بزاف، استنى 15 دقيقة','too-soon':'تزادلك تامبون قبل شوية، استنى 10 دقايق','full':'البطاقة كاملة 🎁 روح خوذ الهدية','not-owner':'خرج وعاود ادخل لبطاقتك','bad-login':'خرج وعاود ادخل لبطاقتك'};
+async function stampCode(){
+ const k=$('#scC').value.trim(),w=$('#scW');w.textContent='';if(!pinOk(k)){w.textContent='الكود 4 أرقام';return}
+ const b=$('#scB');b.disabled=true;
+ try{const idToken=await auth.currentUser.getIdToken();const r=await fetch(cfg().pushUrl,{method:'POST',body:JSON.stringify({action:'stamp',idToken,cid,code:k})});const j=await r.json();
+  if(!j.ok){w.textContent=SCE[j.error]||('ما تزادش: '+(j.error||''));return}
+  close();navigator.vibrate?.(60);toast('⭐ تزادلك تامبون ('+(j.by||'')+')')
+ }catch(e){w.textContent='ما كانش الإنترنت'}finally{if(b.isConnected)b.disabled=false}
+}
+function vStats(){
+ const C=Object.values(custs),D0=new Date();D0.setHours(0,0,0,0);const t0=D0.getTime(),DAY=864e5;
+ const L=logs.map(l=>({...l,ms:l.ts?.toMillis?.()||0}));const st=L.filter(l=>l.type==='stamp');
+ const today=st.filter(l=>l.ms>=t0).length,gifts=C.reduce((a,c)=>a+(c.rewards||0),0);
+ const days=[...Array(14)].map((_,i)=>{const s=t0-(13-i)*DAY;return{d:new Date(s),n:st.filter(l=>l.ms>=s&&l.ms<s+DAY).length}});
+ const mx=Math.max(1,...days.map(x=>x.n)),bw=20,gap=6,H=110;
+ const bars=days.map((x,i)=>{const h=Math.round(x.n/mx*(H-34));const X=i*(bw+gap);return `<rect x="${X}" y="${H-h-14}" width="${bw}" height="${Math.max(h,2)}" rx="4" fill="${i===13?'#f39200':'#5fae2e'}"/>${x.n?`<text x="${X+bw/2}" y="${H-h-18}" text-anchor="middle" font-size="10" fill="currentColor">${x.n}</text>`:''}<text x="${X+bw/2}" y="${H-2}" text-anchor="middle" font-size="9" fill="currentColor" opacity=".6">${x.d.getDate()}</text>`}).join('');
+ const m0=new Date(D0.getFullYear(),D0.getMonth(),1).getTime(),by={};st.filter(l=>l.ms>=m0).forEach(l=>by[l.by||'—']=(by[l.by||'—']||0)+1);
+ const byL=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+ return `<h2>الأرقام</h2><div class="kp" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+ <div class="card"><b class="num">${C.length}</b><span>زبون عندهم البطاقة</span></div>
+ <div class="card"><b class="num">${today}</b><span>تامبونات اليوم</span></div>
+ <div class="card"><b class="num">${gifts}</b><span>هدايا تعطاو</span></div>
+ <div class="card"><b class="num">${tokCount()}</b><span>فعّلو الإشعارات</span></div></div>
+ <h2>التامبونات (14 يوم)</h2><div class="card" style="padding:14px"><svg viewBox="0 0 ${14*(bw+gap)-gap} ${H}" style="width:100%;height:auto;display:block" direction="ltr">${bars}</svg></div>
+ <h2>شكون عطى التامبونات (هذا الشهر)</h2><div class="card" style="padding:6px 16px">${byL.length?byL.map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)"><b>${esc(k)}</b><span class="num">${v}</span></div>`).join(''):'<p class="mute">ما كاين والو هذا الشهر.</p>'}</div>
+ <h2>آخر الحركات</h2><div class="card" style="padding:6px 16px">${L.slice(0,15).map(l=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)"><span>${l.type==='gift'?'🎁':'⭐'} <b>${esc(l.name||'')}</b> <small class="mute">· ${esc(l.by||'')}</small></span><small class="mute num">${l.ms?fd(l.ms).slice(0,5)+' '+new Date(l.ms).toTimeString().slice(0,5):''}</small></div>`).join('')||'<p class="mute">ما كاين والو.</p>'}</div>`;
+}
 async function cardImg(b){
  if(!cust||!cid)return;b&&(b.disabled=true);
  try{
@@ -541,6 +588,10 @@ document.addEventListener('click',async e=>{
  else if(a==='custLogin')custLogin();
  else if(a==='pinMe')pinSheet(cid,false);
  else if(a==='cardImg')cardImg(b);
+ else if(a==='codeSheet')codeSheet();
+ else if(a==='stampCode')stampCode();
+ else if(a==='addStaff')addStaff();
+ else if(a==='delStaff'){if(!b.dataset.arm){b.dataset.arm=1;b.style.color='var(--red)';toast('اضغط مرة أخرى باش تمسح');return}fx.deleteDoc(D('aymen_staff/'+b.dataset.id)).then(()=>toast('تمسح')).catch(()=>toast('ما تمسحش'))}
  else if(a==='pinCust')pinSheet(curC,true);
  else if(a==='savePin')setPin(b.dataset.id,!!b.dataset.adm);
  else if(a==='adminLogin'){const w=$('#aW');w.textContent='';$('#aB').disabled=true;try{if(auth.currentUser?.isAnonymous)await ax.signOut(auth);await ax.signInWithEmailAndPassword(auth,$('#aE').value.trim(),$('#aP').value)}catch(err){w.textContent=aErr(err)}finally{const bb=$('#aB');if(bb)bb.disabled=false}}
@@ -555,9 +606,9 @@ document.addEventListener('click',async e=>{
  else if(a==='addStamp'||a==='subStamp'||a==='giveGift'){
   const c=custs[curC];if(!c)return;b.disabled=true;
   try{
-   if(a==='addStamp')await fx.updateDoc(D('aymen_customers/'+curC),{stamps:fx.increment(1),total:fx.increment(1),last:fx.serverTimestamp()});
+   if(a==='addStamp'){await fx.updateDoc(D('aymen_customers/'+curC),{stamps:fx.increment(1),total:fx.increment(1),last:fx.serverTimestamp()});addLog(c,'stamp')}
    if(a==='subStamp'){if((c.stamps||0)<=0){b.disabled=false;return}await fx.updateDoc(D('aymen_customers/'+curC),{stamps:fx.increment(-1),total:fx.increment(-1)})}
-   if(a==='giveGift')await fx.updateDoc(D('aymen_customers/'+curC),{stamps:fx.increment(-GOAL),rewards:fx.increment(1),last:fx.serverTimestamp()});
+   if(a==='giveGift'){await fx.updateDoc(D('aymen_customers/'+curC),{stamps:fx.increment(-GOAL),rewards:fx.increment(1),last:fx.serverTimestamp()});addLog(c,'gift')}
    navigator.vibrate?.(60);toast(a==='addStamp'?((c.stamps||0)+1>=GOAL?'🎁 الهدية جاهزة لـ '+c.name:'تزاد تامبون لـ '+c.name):a==='giveGift'?'🎁 تسلّمت الهدية':'تنقص تامبون');
   }catch(err){toast('ما تسجلش: '+(err?.code||''))}
  }
