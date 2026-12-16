@@ -1,0 +1,156 @@
+// Épicerie Aymen - إرسال الإشعارات من التطبيق
+const PROJECT = 'epicerie-aymen';
+const API_KEY = 'AIzaSyCvu01-c1EhfDgKvy84pNKtskfaSoLcmqk';
+const APP = 'https://hbservicesdz.github.io/aymen/';
+const FS = 'https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents';
+
+function doGet() { return out_({ ok: true, app: 'aymen-push' }); }
+
+function doPost(e) {
+  try {
+    const q = JSON.parse((e.postData && e.postData.contents) || '{}');
+    if (q.action === 'stamp') return out_(stampByCode_(q));
+    checkAdmin_(q.idToken);
+    const title = String(q.title || '').slice(0, 80);
+    const body = String(q.body || '').slice(0, 240);
+    if (!title) throw new Error('no-title');
+    return out_(sendAll_(title, body));
+  } catch (err) {
+    return out_({ ok: false, error: String(err.message || err) });
+  }
+}
+
+// شغّل هذي مرة وحدة باش تعطي الإذن
+function test() {
+  Logger.log('Clients b notifications: ' + listTokens_().length);
+}
+
+function out_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function H_() {
+  return { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'x-goog-user-project': PROJECT };
+}
+
+function checkAdmin_(idToken) {
+  if (!idToken) throw new Error('no-login');
+  const r = UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + API_KEY, {
+    method: 'post', contentType: 'application/json',
+    payload: JSON.stringify({ idToken: idToken }), muteHttpExceptions: true
+  });
+  const u = (JSON.parse(r.getContentText()).users || [])[0];
+  if (!u || !u.email) throw new Error('bad-login');
+  const d = UrlFetchApp.fetch(FS + '/aymen_admins/' + encodeURIComponent(u.email), { headers: H_(), muteHttpExceptions: true });
+  if (d.getResponseCode() !== 200) throw new Error('not-admin ' + d.getResponseCode() + ' ' + d.getContentText().slice(0, 150));
+  return u.email;
+}
+
+function listTokens_() {
+  const L = [];
+  let page = '';
+  do {
+    const r = UrlFetchApp.fetch(FS + '/aymen_customers?pageSize=300&mask.fieldPaths=token' + (page ? '&pageToken=' + encodeURIComponent(page) : ''), { headers: H_(), muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) throw new Error('firestore ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 200));
+    const j = JSON.parse(r.getContentText());
+    (j.documents || []).forEach(function (d) {
+      const t = d.fields && d.fields.token && d.fields.token.stringValue;
+      if (t) L.push({ id: d.name.split('/').pop(), token: t });
+    });
+    page = j.nextPageToken || '';
+  } while (page);
+  return L;
+}
+
+function sendAll_(title, body) {
+  const L = listTokens_();
+  const url = 'https://fcm.googleapis.com/v1/projects/' + PROJECT + '/messages:send';
+  let sent = 0, failed = 0, removed = 0, firstErr = '';
+  for (let i = 0; i < L.length; i += 50) {
+    const part = L.slice(i, i + 50);
+    const res = UrlFetchApp.fetchAll(part.map(function (c) {
+      return {
+        url: url, method: 'post', contentType: 'application/json', headers: H_(), muteHttpExceptions: true,
+        payload: JSON.stringify({ message: {
+          token: c.token,
+          notification: { title: title, body: body },
+          webpush: { notification: { icon: APP + 'icon-192.png', badge: APP + 'icon-192.png' }, fcm_options: { link: APP } }
+        } })
+      };
+    }));
+    res.forEach(function (r, k) {
+      const code = r.getResponseCode();
+      if (code === 200) { sent++; return; }
+      failed++;
+      const txt = r.getContentText();
+      if (!firstErr) firstErr = code + ' ' + txt.slice(0, 200);
+      if (code === 404 || txt.indexOf('UNREGISTERED') >= 0) {
+        UrlFetchApp.fetch(FS + '/aymen_customers/' + part[k].id + '?updateMask.fieldPaths=token', {
+          method: 'patch', contentType: 'application/json', headers: H_(), payload: '{}', muteHttpExceptions: true
+        });
+        removed++;
+      }
+    });
+  }
+  return { ok: true, total: L.length, sent: sent, failed: failed, removed: removed, err: firstErr };
+}
+
+// ===== كود الحانوت: الخدام يزيد تامبون في تلفون الزبون =====
+const STAMP_GOAL = 15;
+const STAMP_GAP_MIN = 10;
+
+function hex_(str) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, str, Utilities.Charset.UTF_8)
+    .map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('');
+}
+function getDoc_(path) {
+  const r = UrlFetchApp.fetch(FS + '/' + path, { headers: H_(), muteHttpExceptions: true });
+  return r.getResponseCode() === 200 ? JSON.parse(r.getContentText()) : null;
+}
+function stampByCode_(q) {
+  const code = String(q.code || ''), cid = String(q.cid || '');
+  if (!/^\d{4}$/.test(code) || !/^[A-Za-z0-9]{6,64}$/.test(cid)) throw new Error('bad-input');
+  const r = UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + API_KEY, {
+    method: 'post', contentType: 'application/json', payload: JSON.stringify({ idToken: q.idToken || '' }), muteHttpExceptions: true });
+  const u = (JSON.parse(r.getContentText()).users || [])[0];
+  if (!u || !u.localId) throw new Error('bad-login');
+  const uid = u.localId, cache = CacheService.getScriptCache(), fk = 'f_' + uid;
+  const fails = Number(cache.get(fk) || 0);
+  if (fails >= 5) throw new Error('locked');
+  if (uid !== cid) {
+    const l = getDoc_('aymen_links/' + uid);
+    if (!l || !l.fields || !l.fields.cid || l.fields.cid.stringValue !== cid) throw new Error('not-owner');
+  }
+  const h = hex_('staff|' + code);
+  const lr = UrlFetchApp.fetch(FS + '/aymen_staff?pageSize=100', { headers: H_(), muteHttpExceptions: true });
+  const staff = (JSON.parse(lr.getContentText()).documents || []).map(function (d) {
+    return { name: d.fields.name && d.fields.name.stringValue, h: d.fields.h && d.fields.h.stringValue };
+  });
+  const who = staff.filter(function (s) { return s.h === h; })[0];
+  if (!who) { cache.put(fk, String(fails + 1), 900); throw new Error('bad-code'); }
+  const c = getDoc_('aymen_customers/' + cid);
+  if (!c) throw new Error('no-card');
+  const f = c.fields || {};
+  const stamps = f.stamps ? Number(f.stamps.integerValue || f.stamps.doubleValue || 0) : 0;
+  if (stamps >= STAMP_GOAL) throw new Error('full');
+  const last = f.last && f.last.timestampValue ? Date.parse(f.last.timestampValue) : 0;
+  if (Date.now() - last < STAMP_GAP_MIN * 60000) throw new Error('too-soon');
+  const base = 'projects/' + PROJECT + '/databases/(default)/documents/';
+  const logId = Utilities.getUuid().replace(/-/g, '').slice(0, 20);
+  const now = new Date().toISOString();
+  const cm = UrlFetchApp.fetch('https://firestore.googleapis.com/v1/' + base.slice(0, -1) + ':commit', {
+    method: 'post', contentType: 'application/json', headers: H_(), muteHttpExceptions: true,
+    payload: JSON.stringify({ writes: [
+      { transform: { document: base + 'aymen_customers/' + cid, fieldTransforms: [
+          { fieldPath: 'stamps', increment: { integerValue: '1' } },
+          { fieldPath: 'total', increment: { integerValue: '1' } },
+          { fieldPath: 'last', setToServerValue: 'REQUEST_TIME' }] },
+        currentDocument: { exists: true } },
+      { update: { name: base + 'aymen_log/' + logId, fields: {
+          cid: { stringValue: cid }, name: { stringValue: (f.name && f.name.stringValue) || '' },
+          by: { stringValue: who.name || '' }, type: { stringValue: 'stamp' }, ts: { timestampValue: now } } } }
+    ] }) });
+  if (cm.getResponseCode() !== 200) throw new Error('save ' + cm.getResponseCode() + ' ' + cm.getContentText().slice(0, 150));
+  cache.remove(fk);
+  return { ok: true, by: who.name, stamps: stamps + 1 };
+}
