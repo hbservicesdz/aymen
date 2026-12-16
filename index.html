@@ -326,6 +326,10 @@ function vShopAdmin(){const s={...STORE0,...store};return `<h2>معلومات ا
  <li><b>Cible</b> ← اختار التطبيق <b>Épicerie Aymen (Web)</b>.</li>
  <li><b>Planification</b> ← <b>Maintenant</b> ← <b>Publier</b>.</li></ol>
  <p class="mute">يوصل الإشعار لكل زبون فعّل الإشعارات، حتى والتطبيق مسكّر.</p></div>`}
+ <h2>📍 موقع المحل (تذكير 100 متر)</h2><div class="card" style="padding:16px">
+ <p class="mute" style="margin-top:0">الزبائن اللي عندهم تطبيق Android يوصلهم تذكير كي يفوتو قريب من المحل. حط الموقع وانت <b>واقف في المحل</b>.</p>
+ ${store.lat?`<p style="margin:6px 0 10px">✅ الموقع محطوط: <a class="num" dir="ltr" target="_blank" rel="noopener" href="https://maps.google.com/?q=${store.lat},${store.lng}">${Number(store.lat).toFixed(5)}, ${Number(store.lng).toFixed(5)}</a>${store.acc?` <small class="mute">(±${Math.round(store.acc)} م)</small>`:''}</p>`:'<p class="warn" style="margin:6px 0 10px">ما زال ما حطيتش الموقع.</p>'}
+ <p class="warn" id="geoW"></p><button class="btn w" data-act="setGeo" id="geoB">📍 حط الموقع من هنا</button></div>
  <h2>الخدامين (كود الحانوت)</h2><div class="card" style="padding:16px">
  <p class="mute" style="margin-top:0">كل خدام عندو كود من 4 أرقام. يكتبو في تلفون الزبون باش يزيدلو تامبون، وتشوف شكون عطاه في «الأرقام».</p>
  ${staff.length?staff.map(x=>`<div class="pi" style="padding:8px 0"><span style="width:8px"></span><div><b>${esc(x.name)}</b><br><small class="mute">كود: ••••</small></div><button class="x" data-act="delStaff" data-id="${esc(x.id)}" aria-label="مسح">${IC.x}</button></div>`).join(''):'<p class="mute">ما زال ما زدت حتى خدام.</p>'}
@@ -427,6 +431,16 @@ function pinSheet(id,adminMode){open(`<h3>${adminMode?'رمز سري جديد ل
 /* ---------- QR ---------- */
 let qrLib=null;
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)})}
+function setGeo(b){
+ const w=$('#geoW');w.textContent='';if(!navigator.geolocation){w.textContent='التلفون ما يدعمش الموقع';return}
+ b.disabled=true;w.textContent='جاري تحديد الموقع… (خرج برا ولا قرب للباب إذا طوّل)';
+ navigator.geolocation.getCurrentPosition(async p=>{
+  const {latitude:lat,longitude:lng,accuracy:acc}=p.coords;
+  if(acc>80){w.textContent='الدقة ضعيفة (±'+Math.round(acc)+' م). فعّل GPS وعاود جرّب قرب الباب.';b.disabled=false;return}
+  try{await fx.setDoc(D('aymen_store/info'),{lat,lng,acc},{merge:true});w.textContent='';toast('📍 تحفظ موقع المحل ✓')}catch(e){w.textContent='ما تحفظش: '+(e?.code||'')}
+  b.disabled=false
+ },e=>{w.textContent=e.code===1?'سمح للتطبيق بالموقع (Localisation) وعاود':'ما قدرناش نلقاو الموقع، فعّل GPS وعاود';b.disabled=false},{enableHighAccuracy:true,timeout:25000,maximumAge:0});
+}
 function addLog(c,type){fx.addDoc(fx.collection(fs,'aymen_log'),{cid:c.id||curC,name:c.name||'',by:'Aymen',type,ts:fx.serverTimestamp()}).catch(()=>{})}
 const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function addStaff(){
@@ -591,6 +605,7 @@ document.addEventListener('click',async e=>{
  else if(a==='codeSheet')codeSheet();
  else if(a==='stampCode')stampCode();
  else if(a==='addStaff')addStaff();
+ else if(a==='setGeo')setGeo(b);
  else if(a==='delStaff'){if(!b.dataset.arm){b.dataset.arm=1;b.style.color='var(--red)';toast('اضغط مرة أخرى باش تمسح');return}fx.deleteDoc(D('aymen_staff/'+b.dataset.id)).then(()=>toast('تمسح')).catch(()=>toast('ما تمسحش'))}
  else if(a==='pinCust')pinSheet(curC,true);
  else if(a==='savePin')setPin(b.dataset.id,!!b.dataset.adm);
@@ -630,7 +645,7 @@ document.addEventListener('click',async e=>{
   if(!b.dataset.arm){b.dataset.arm=1;b.lastChild.textContent='متأكد؟ اضغط مرة أخرى';return}
   b.disabled=true;try{const j=await sendPush(t,bd);toast(pushMsg(j));$('#nT').value='';$('#nB').value=''}catch(err){w.textContent='ما تبعثش: '+(err?.message||'')}finally{b.disabled=false;delete b.dataset.arm;b.lastChild.textContent='ابعث للزبائن'}
  }
- else if(a==='saveStore'){const s={address:$('#sA').value.trim(),maps:$('#sM').value.trim(),hours:$('#sH').value.trim(),wa:$('#sW').value.trim(),tiktok:$('#sT').value.trim()};try{await fx.setDoc(D('aymen_store/info'),s);toast('تحفظ ✓')}catch(err){toast('ما تحفظش: '+(err?.code||''))}}
+ else if(a==='saveStore'){const s={address:$('#sA').value.trim(),maps:$('#sM').value.trim(),hours:$('#sH').value.trim(),wa:$('#sW').value.trim(),tiktok:$('#sT').value.trim()};try{await fx.setDoc(D('aymen_store/info'),s,{merge:true});toast('تحفظ ✓')}catch(err){toast('ما تحفظش: '+(err?.code||''))}}
 });
 document.addEventListener('change',async e=>{if(e.target.id==='pI'&&e.target.files[0]){try{pubImg=await shrink(e.target.files[0]);const keep={n:$('#pN').value,p:$('#pP').value,o:$('#pO')?.value,u:$('#pU')?.value,t:$('#pT').value};render();$('#pN').value=keep.n;$('#pP').value=keep.p;if($('#pO'))$('#pO').value=keep.o||'';if($('#pU'))$('#pU').value=keep.u||'';$('#pT').value=keep.t}catch(err){toast('ما قدرناش نقراو الصورة')}}});
 document.addEventListener('input',e=>{if(e.target.id==='cq')render()});
