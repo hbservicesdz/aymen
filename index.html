@@ -291,8 +291,9 @@ function vPub(){
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="f">السعر (دج)<input id="pP" inputmode="decimal" dir="ltr"></label>${pubT==='promo'?'<label class="f">السعر القديم<input id="pO" inputmode="decimal" dir="ltr"></label>':'<span></span>'}</div>
  ${pubT==='promo'?`<label class="f">العرض حتى<input id="pU" type="date" min="${today()}"></label>`:''}
  <label class="f">وصف قصير (اختياري)<input id="pT"></label>
+ ${cfg().pushUrl?`<label style="display:flex;align-items:center;gap:10px;margin:4px 0 12px;font-weight:600"><input type="checkbox" id="pS" checked style="width:22px;height:22px;accent-color:var(--grn)">ابعث إشعار للزبائن (<span class="num">${tokCount()}</span>)</label>`:''}
  <p class="warn" id="pW"></p><button class="btn w" data-act="publish" id="pB">${IC.pub}انشر</button>
- <p class="mute" style="margin-top:10px">يبان للزبائن في «${pubT==='new'?'الجديد':'العروض'}». باش يوصلهم إشعار، شوف «المحل ← كيفاش نبعث إشعار».</p></div>
+ <p class="mute" style="margin-top:10px">يبان للزبائن في «${pubT==='new'?'الجديد':'العروض'}».${cfg().pushUrl?'':' باش يوصلهم إشعار، شوف «المحل ← كيفاش نبعث إشعار».'}</p></div>
  <h2>المنشورات</h2>${posts.length?`<div class="card">${posts.map(p=>`<div class="pi">${p.img?`<img src="${esc(p.img)}" alt="">`:'<span style="width:56px"></span>'}<div><b>${esc(p.title)}</b><br><small>${p.type==='new'?'جديد':'عرض'} · <span class="num">${fd(p.ts)}</span>${p.price?' · <span class="num">'+fmt(p.price)+'</span> دج':''}</small></div><button class="x" data-act="delPost" data-id="${esc(p.id)}" aria-label="مسح">${IC.x}</button></div>`).join('')}</div>`:'<div class="empty card">ما كاين حتى منشور.</div>'}`;
 }
 function vShopAdmin(){const s={...STORE0,...store};return `<h2>معلومات المحل</h2><div class="card" style="padding:16px">
@@ -302,13 +303,17 @@ function vShopAdmin(){const s={...STORE0,...store};return `<h2>معلومات ا
  <label class="f">واتساب<input id="sW" dir="ltr" inputmode="tel" value="${esc(s.wa)}"></label>
  <label class="f">TikTok<input id="sT" dir="ltr" value="${esc(s.tiktok)}"></label>
  <button class="btn w" data-act="saveStore">حفظ</button></div>
- <h2>كيفاش نبعث إشعار</h2><div class="card help" style="padding:16px"><ol>
+ ${cfg().pushUrl?`<h2>ابعث إشعار</h2><div class="card" style="padding:16px">
+ <p class="mute" style="margin-top:0">يوصل لـ <b class="num">${tokCount()}</b> زبون فعّلو الإشعارات، حتى والتطبيق مسكّر.</p>
+ <label class="f">العنوان<input id="nT" maxlength="80" placeholder="مثلاً: وصل الجديد 🛒"></label>
+ <label class="f">النص<input id="nB" maxlength="240" placeholder="مثلاً: زيت سيم 5 لتر بـ 1200 دج"></label>
+ <p class="warn" id="nWr"></p><button class="btn w org" data-act="sendPush" id="nS">${IC.bell}ابعث للزبائن</button></div>`:`<h2>كيفاش نبعث إشعار</h2><div class="card help" style="padding:16px"><ol>
  <li>افتح <b>console.firebase.google.com</b> ← المشروع.</li>
  <li>☰ ← <b>Messaging</b> ← <b>Nouvelle campagne</b> ← <b>Notifications</b>.</li>
  <li>اكتب العنوان والنص (مثلاً: «وصل زيت سيم 🛢️ بـ 1200 دج»)، وتقدر تحط رابط صورة.</li>
  <li><b>Cible</b> ← اختار التطبيق <b>Épicerie Aymen (Web)</b>.</li>
  <li><b>Planification</b> ← <b>Maintenant</b> ← <b>Publier</b>.</li></ol>
- <p class="mute">يوصل الإشعار لكل زبون فعّل الإشعارات، حتى والتطبيق مسكّر.</p></div>
+ <p class="mute">يوصل الإشعار لكل زبون فعّل الإشعارات، حتى والتطبيق مسكّر.</p></div>`}
  <div style="margin-top:14px"><button class="btn w o" data-act="logout">${IC.out}خروج</button></div>`}
 
 /* customer sheet (admin) */
@@ -423,6 +428,13 @@ async function saveToken(quiet){
  try{const reg=await navigator.serviceWorker.ready;const t=await mx.getToken(msg,{vapidKey:cfg().vapidKey,serviceWorkerRegistration:reg});
   if(t&&cust&&cust.token!==t)await fx.updateDoc(D('aymen_customers/'+me.uid),{token:t});if(!quiet)toast('الإشعارات تفعّلت ✓')}catch(e){if(!quiet)toast('ما قدرناش نفعّلو الإشعارات')}
 }
+function tokCount(){return Object.values(custs).filter(c=>c.token).length}
+async function sendPush(title,body){
+ const u=cfg().pushUrl;if(!u)return null;
+ const idToken=await auth.currentUser.getIdToken();
+ const r=await fetch(u,{method:'POST',body:JSON.stringify({idToken,title,body})});
+ const j=await r.json();if(!j.ok)throw new Error(j.error||'error');return j}
+function pushMsg(j){return j.total?'🔔 وصل الإشعار لـ '+j.sent+' من '+j.total+' زبون':'ما كاين حتى زبون فعّل الإشعارات'}
 async function enableNotif(){
  if(!msgReady){toast('الإشعارات ما تخدمش في هذا التلفون');return}
  const p=await Notification.requestPermission();if(p!=='granted'){toast('لازم تسمح بالإشعارات من إعدادات التلفون');return}
@@ -466,9 +478,18 @@ document.addEventListener('click',async e=>{
   const t=$('#pN').value.trim(),w=$('#pW');w.textContent='';if(!t){w.textContent='اكتب اسم المنتوج';return}
   const p={type:pubT,title:t,price:num($('#pP').value),text:$('#pT').value.trim(),img:pubImg,ts:Date.now()};
   if(pubT==='promo'){p.old=num($('#pO')?.value);p.until=$('#pU')?.value||''}
-  b.disabled=true;try{await fx.addDoc(fx.collection(fs,'aymen_posts'),p);pubImg='';toast('تنشر ✓ ابعث إشعار للزبائن من Firebase');render()}catch(err){w.textContent='ما تنشرش: '+(err?.code||'')}finally{if(b.isConnected)b.disabled=false}
+  const push=!!$('#pS')?.checked;
+  b.disabled=true;try{await fx.addDoc(fx.collection(fs,'aymen_posts'),p);pubImg='';render();
+   if(push){toast('تنشر ✓ راهو يتبعث الإشعار...');try{const j=await sendPush((pubT==='new'?'🆕 جديد':'🔥 عرض')+' في Épicerie Aymen',t+(p.price?' بـ '+fmt(p.price)+' دج':'')+(p.text?' · '+p.text:''));toast(pushMsg(j))}catch(err){toast('تنشر، بصح الإشعار ما تبعثش: '+(err?.message||''))}}
+   else toast(cfg().pushUrl?'تنشر ✓':'تنشر ✓ ابعث إشعار للزبائن من Firebase')
+  }catch(err){w.textContent='ما تنشرش: '+(err?.code||'')}finally{if(b.isConnected)b.disabled=false}
  }
  else if(a==='delPost'){if(!b.dataset.arm){b.dataset.arm=1;b.style.color='var(--red)';toast('اضغط مرة أخرى باش تمسح');return}try{await fx.deleteDoc(D('aymen_posts/'+b.dataset.id));toast('تمسح')}catch(err){toast('ما تمسحش')}}
+ else if(a==='sendPush'){
+  const t=$('#nT').value.trim(),bd=$('#nB').value.trim(),w=$('#nWr');w.textContent='';if(!t){w.textContent='اكتب العنوان';return}
+  if(!b.dataset.arm){b.dataset.arm=1;b.lastChild.textContent='متأكد؟ اضغط مرة أخرى';return}
+  b.disabled=true;try{const j=await sendPush(t,bd);toast(pushMsg(j));$('#nT').value='';$('#nB').value=''}catch(err){w.textContent='ما تبعثش: '+(err?.message||'')}finally{b.disabled=false;delete b.dataset.arm;b.lastChild.textContent='ابعث للزبائن'}
+ }
  else if(a==='saveStore'){const s={address:$('#sA').value.trim(),maps:$('#sM').value.trim(),hours:$('#sH').value.trim(),wa:$('#sW').value.trim(),tiktok:$('#sT').value.trim()};try{await fx.setDoc(D('aymen_store/info'),s);toast('تحفظ ✓')}catch(err){toast('ما تحفظش: '+(err?.code||''))}}
 });
 document.addEventListener('change',async e=>{if(e.target.id==='pI'&&e.target.files[0]){try{pubImg=await shrink(e.target.files[0]);const keep={n:$('#pN').value,p:$('#pP').value,o:$('#pO')?.value,u:$('#pU')?.value,t:$('#pT').value};render();$('#pN').value=keep.n;$('#pP').value=keep.p;if($('#pO'))$('#pO').value=keep.o||'';if($('#pU'))$('#pU').value=keep.u||'';$('#pT').value=keep.t}catch(err){toast('ما قدرناش نقراو الصورة')}}});
