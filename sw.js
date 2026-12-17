@@ -11,7 +11,7 @@ try{
   });
 }catch(e){}
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(l=>{for(const c of l){if('focus' in c)return c.focus()}return clients.openWindow('./')}))});
-const C='aymen-v9',SHELL=['./','./index.html','./config.js','./manifest.json','./logo.png','./icon-192.png'];
+const C='aymen-v10',SHELL=['./','./index.html','./config.js','./manifest.json','./logo.png','./icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

@@ -224,7 +224,7 @@ function gate(k,msg){
  };
  x.innerHTML=H[k];g.hidden=false;
 }
-const AE={'auth/invalid-credential':'الإيميل ولا كلمة السر غالطين','auth/invalid-email':'الإيميل ماشي صحيح','auth/network-request-failed':'ما كانش الإنترنت','auth/too-many-requests':'محاولات بزاف، استنى شوية','auth/operation-not-allowed':'هذي الطريقة ما تفعّلتش في Firebase','auth/admin-restricted-operation':'الدخول بلا إيميل (Anonyme) ما تفعّلش في Firebase'};
+const AE={'auth/invalid-credential':'الإيميل ولا كلمة السر غالطين','auth/invalid-email':'الإيميل ماشي صحيح','auth/network-request-failed':'ما كانش الإنترنت','auth/too-many-requests':'محاولات بزاف، استنى شوية','auth/operation-not-allowed':'هاد الطريقة ما تفعّلتش في Firebase','auth/admin-restricted-operation':'الدخول بلا إيميل (Anonyme) ما تفعّلش في Firebase'};
 const aErr=e=>AE[e?.code]||('خطأ: '+(e?.code||e?.message||''));
 
 /* ---------- nav ---------- */
@@ -259,13 +259,13 @@ function vCard(){
  return `<div class="lc"><div class="lch"><img src="logo.png" alt=""><div><b>${esc(cust.name)}</b><small class="num">${esc(cust.phone)}</small></div></div>
  ${stampsHTML(n,anim)}
  <div class="lcf"><span>${n>=GOAL?'🎁 عندك هدية!':'باقيلك <span class="num">'+left+'</span> للهدية'}</span><span class="r">${cust.rewards?'هدايا: <span class="num">'+cust.rewards+'</span>':''}</span></div></div>
- ${n>=GOAL?'<div class="giftbox">🎉 مبروك! وري هذي البطاقة لصاحب المحل باش تاخذ الهدية ديالك.</div>':left<=3&&n>0?`<div class="giftbox">قربت! باقيلك غير <span class="num">${left}</span> ${left===1?'تامبون':'تامبونات'} 🎁</div>`:''}
- <div class="qr"><div id="qrBox" aria-label="رمز QR ديال البطاقة"></div><small>وري هذا الرمز ولا بطاقة NFC عند الخلاص</small></div>
+ ${n>=GOAL?'<div class="giftbox">🎉 مبروك! وري هاد البطاقة لصاحب المحل باش تدّي الهدية تاعك.</div>':left<=3&&n>0?`<div class="giftbox">قربت! باقيلك غير <span class="num">${left}</span> ${left===1?'تامبون':'تامبونات'} 🎁</div>`:''}
+ <div class="qr"><div id="qrBox" aria-label="رمز QR تاع البطاقة"></div><small>وري هذا الرمز ولا بطاقة NFC عند الخلاص</small></div>
  ${cfg().pushUrl&&n<GOAL?`<button class="btn w" data-act="codeSheet" style="margin-top:12px">🏪 زيد تامبون بكود الحانوت</button>`:''}
  <button class="btn o w" data-act="cardImg" style="margin-top:12px">📥 حمّل البطاقة (صورة)</button>
  <div class="row2">${notif?(Notification.permission==='granted'&&cust.token?`<span class="btn o" style="flex:1">${IC.bell}الإشعارات مفعّلة ✓</span>`:`<button class="btn org" data-act="notif">${IC.bell}فعّل الإشعارات</button>`):''}</div>
  ${cust.lk?'':`<div class="giftbox" style="margin-top:12px">🔐 حط رمز سري باش ما تضيعش البطاقة إذا بدلت التلفون.<button class="btn org w" data-act="pinMe" style="margin-top:10px">حط الرمز السري</button></div>`}
- <p class="mute" style="text-align:center;margin-top:14px">${cust.lk?'تقدر ترجع لبطاقتك من أي تلفون بالرقم والرمز السري.':'ما تمسحش التطبيق باش ما تضيعش البطاقة ديالك.'}</p>`;
+ <p class="mute" style="text-align:center;margin-top:14px">${cust.lk?'تقدر ترجع لبطاقتك من أي تلفون بالرقم والرمز السري.':'ما تمسحش التطبيق باش ما تضيعش البطاقة تاعك.'}</p>`;
 }
 function activePosts(t){const d=today();return posts.filter(p=>p.type===t&&(t!=='promo'||!p.until||p.until>=d))}
 function postHTML(p){return `<article class="card post">${p.img?`<img src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy">`:''}<div class="pb"><div><span class="tag ${p.type==='new'?'n':''}">${p.type==='new'?'جديد':'عرض'}</span><b>${esc(p.title)}</b>${p.text?`<p class="mute">${esc(p.text)}</p>`:''}${p.until?`<p class="mute">حتى <span class="num">${esc(p.until.split('-').reverse().join('/'))}</span></p>`:''}</div>${p.price?`<div><span class="pr"><span class="num">${fmt(p.price)}</span> دج</span>${p.old?`<s><span class="num">${fmt(p.old)}</span> دج</s>`:''}</div>`:''}</div></article>`}
@@ -274,7 +274,7 @@ function vShop(){const s={...STORE0,...store};return `<h2>المحل</h2><div cl
  ${s.address?`<a class="card il" ${s.maps?`href="${esc(safeUrl(s.maps))}" target="_blank" rel="noopener"`:''}><span class="ic">${IC.pin}</span><div><b>العنوان</b><small>${esc(s.address)}</small></div></a>`:''}
  ${s.hours?`<div class="card il"><span class="ic">${IC.clock}</span><div><b>أوقات العمل</b><small>${esc(s.hours)}</small></div></div>`:''}
  ${s.wa?`<a class="card il" href="${waL(s.wa,'السلام عليكم')}" target="_blank" rel="noopener"><span class="ic">${IC.wa}</span><div><b>واتساب</b><small class="num">${esc(s.wa)}</small></div></a>`:''}
- ${s.tiktok?`<a class="card il" href="${esc(safeUrl(s.tiktok))}" target="_blank" rel="noopener"><span class="ic">${IC.tt}</span><div><b>TikTok</b><small>شوف الفيديوهات ديالنا</small></div></a>`:''}
+ ${s.tiktok?`<a class="card il" href="${esc(safeUrl(s.tiktok))}" target="_blank" rel="noopener"><span class="ic">${IC.tt}</span><div><b>TikTok</b><small>شوف الفيديوهات تاعنا</small></div></a>`:''}
  <button class="card il" data-act="logout" style="text-align:start"><span class="ic">${IC.out}</span><div><b>خروج</b><small>البطاقة تضيع إذا ما كانتش مربوطة بـ NFC</small></div></button></div>`}
 const safeUrl=u=>/^https:\/\//i.test(String(u))?u:'#';
 
@@ -351,7 +351,7 @@ function custSheet(id){
  <div class="lc" style="margin-top:12px">${stampsHTML(n)}<div class="lcf"><span>${n>=GOAL?'🎁 الهدية جاهزة':'<span class="num">'+n+'/'+GOAL+'</span>'}</span></div></div>
  <div style="display:grid;gap:8px;margin-top:14px">
  ${n>=GOAL?`<button class="btn org w" data-act="giveGift">${IC.gift}سلّم الهدية</button>`:`<button class="btn w" data-act="addStamp" style="min-height:64px;font-size:20px">+1 تامبون</button>`}
- <div class="row2" style="margin:0"><button class="btn o" data-act="subStamp">−1</button>${nfc?`<button class="btn o" data-act="nfcLink">${IC.nfc}${c.nfc?'بدّل البطاقة':'ربط بطاقة NFC'}</button>`:''}<a class="btn o" href="${waL(c.phone,'السلام عليكم '+c.name+'، عندك '+n+' تامبونات في بطاقة الوفاء ديال Épicerie Aymen. باقيلك '+Math.max(0,GOAL-n)+' للهدية 🎁')}" target="_blank" rel="noopener">${IC.wa}تذكير</a></div>
+ <div class="row2" style="margin:0"><button class="btn o" data-act="subStamp">−1</button>${nfc?`<button class="btn o" data-act="nfcLink">${IC.nfc}${c.nfc?'بدّل البطاقة':'ربط بطاقة NFC'}</button>`:''}<a class="btn o" href="${waL(c.phone,'السلام عليكم '+c.name+'، عندك '+n+' تامبونات في بطاقة الوفاء تاع Épicerie Aymen. باقيلك '+Math.max(0,GOAL-n)+' للهدية 🎁')}" target="_blank" rel="noopener">${IC.wa}تذكير</a></div>
  <button class="btn o w" data-act="pinCust">🔐 ${c.lk?'رمز سري جديد':'أعطيه رمز سري'}</button>
  <button class="btn dz w" data-act="delCust">مسح الزبون</button><button class="btn o w" data-act="close">إغلاق</button></div>`);
 }
@@ -390,7 +390,7 @@ const digits=p=>String(p||'').replace(/\D/g,'');
 async function lkey(phone,pin){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('aymen|'+digits(phone)+'|'+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function register(){
  const n=$('#rN').value.trim(),p=$('#rP').value.replace(/\s/g,''),k=$('#rK').value.trim(),w=$('#rW');w.textContent='';
- if(n.length<2){w.textContent='اكتب الاسم ديالك';return}
+ if(n.length<2){w.textContent='اكتب الاسم تاعك';return}
  if(!telOk(p)){w.textContent='اكتب رقم هاتف صحيح (10 أرقام، يبدا بـ 05، 06 ولا 07)';return}
  if(!pinOk(k)){w.textContent='اختار رمز سري من 4 أرقام';return}
  const b=$('#rB');b.disabled=true;
@@ -429,7 +429,7 @@ async function setPin(id,adminMode){
   close();toast(adminMode?'الرمز الجديد: '+k+' (قولو للزبون)':'تحفظ الرمز ✓');if(adminMode)custSheet(id)
  }catch(e){w.textContent='ما تحفظش: '+(e?.code||'')}
 }
-function pinSheet(id,adminMode){open(`<h3>${adminMode?'رمز سري جديد لـ '+esc(custs[id]?.name||''):'الرمز السري ديالك'}</h3><p class="mute">${adminMode?'اكتب 4 أرقام وقولهم للزبون، باش يدخل لبطاقتو من أي تلفون.':'باش ترجع لبطاقتك إذا بدلت التلفون. ما تعطيهش لحتى واحد.'}</p>
+function pinSheet(id,adminMode){open(`<h3>${adminMode?'رمز سري جديد لـ '+esc(custs[id]?.name||''):'الرمز السري تاعك'}</h3><p class="mute">${adminMode?'اكتب 4 أرقام وقولهم للزبون، باش يدخل لبطاقتو من أي تلفون.':'باش ترجع لبطاقتك إذا بدلت التلفون. ما تعطيهش لحتى واحد.'}</p>
  <label class="f">4 أرقام<input id="pinI" inputmode="numeric" maxlength="4" dir="ltr" autocomplete="off"></label><p class="warn" id="pinW"></p>
  <button class="btn w" data-act="savePin" data-id="${esc(id)}" data-adm="${adminMode?1:''}">حفظ</button><button class="btn o w" data-act="close" style="margin-top:8px">إلغاء</button>`)}
 
@@ -469,7 +469,7 @@ async function pwSave(){
 }
 async function forgotPw(){
  const e=$('#aE').value.trim(),w=$('#aW');w.textContent='';
- if(!e){w.textContent='اكتب الإيميل ديالك الفوق، ومن بعد اضغط «نسيت كلمة السر»';return}
+ if(!e){w.textContent='اكتب الإيميل تاعك الفوق، ومن بعد اضغط «نسيت كلمة السر»';return}
  try{await ax.sendPasswordResetEmail(auth,e);w.style.color='var(--grn-d)';w.textContent='📧 بعثنالك رسالة في '+e+'. حلها (شوف حتى Spam) وبدّل كلمة السر.'}catch(err){w.textContent=aErr(err)}
 }
 function addLog(c,type){fx.addDoc(fx.collection(fs,'aymen_log'),{cid:c.id||curC,name:c.name||'',by:'Aymen',type,ts:fx.serverTimestamp()}).catch(()=>{})}
@@ -480,7 +480,7 @@ async function addStaff(){
  const h=await sha('staff|'+k);if(staff.some(x=>x.h===h)){w.textContent='هذا الكود مستعمل، اختار واحد آخر';return}
  try{await fx.addDoc(fx.collection(fs,'aymen_staff'),{name:n,h,ts:fx.serverTimestamp()});toast('تزاد '+n+' ✓')}catch(e){w.textContent='ما تزادش: '+(e?.code||'')}
 }
-function codeSheet(){open(`<h3>🏪 كود الحانوت</h3><p class="mute">عطي التلفون للخدام، يكتب الكود ديالو باش يزيدلك تامبون.</p>
+function codeSheet(){open(`<h3>🏪 كود الحانوت</h3><p class="mute">عطي التلفون للخدام، يكتب الكود تاعو باش يزيدلك تامبون.</p>
  <label class="f">الكود (4 أرقام)<input id="scC" type="password" inputmode="numeric" maxlength="4" dir="ltr" autocomplete="off" style="font-size:28px;letter-spacing:12px;text-align:center"></label>
  <p class="warn" id="scW"></p><button class="btn w" data-act="stampCode" id="scB" style="min-height:58px;font-size:19px">+1 تامبون</button><button class="btn o w" data-act="close" style="margin-top:8px">إلغاء</button>`);setTimeout(()=>$('#scC')?.focus(),50)}
 const SCE={'bad-code':'الكود غالط','locked':'محاولات بزاف، استنى 15 دقيقة','too-soon':'تزادلك تامبون قبل شوية، استنى 10 دقايق','full':'البطاقة كاملة 🎁 روح خوذ الهدية','not-owner':'خرج وعاود ادخل لبطاقتك','bad-login':'خرج وعاود ادخل لبطاقتك'};
@@ -602,7 +602,7 @@ async function nfcScan(){
  const sn=await nfcRead('مسح بطاقة NFC');if(!sn)return;
  try{const s=await fx.getDoc(D('aymen_nfc/'+sn));
   if(s.exists()&&custs[s.data().uid]){custSheet(s.data().uid);return}
-  open(`<h3>بطاقة جديدة</h3><p class="mute">هذي البطاقة ما زالت ما تربطتش بحتى زبون. اختار الزبون:</p><label class="srch" style="margin-top:12px"><input id="lq" type="search" placeholder="ابحث بالاسم ولا الهاتف"></label><div id="ll">${linkList('',sn)}</div><button class="btn o w" data-act="close" style="margin-top:10px">إلغاء</button>`);
+  open(`<h3>بطاقة جديدة</h3><p class="mute">هاد البطاقة ما زالت ما تربطتش بحتى زبون. اختار الزبون:</p><label class="srch" style="margin-top:12px"><input id="lq" type="search" placeholder="ابحث بالاسم ولا الهاتف"></label><div id="ll">${linkList('',sn)}</div><button class="btn o w" data-act="close" style="margin-top:10px">إلغاء</button>`);
   $('#lq').oninput=e=>{$('#ll').innerHTML=linkList(e.target.value,sn)};
  }catch(e){toast('ما قدرناش نقراو: '+(e?.code||''))}
 }
