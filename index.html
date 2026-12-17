@@ -217,7 +217,8 @@ function gate(k,msg){
   admin:`${logo}<h1>دخول صاحب المحل</h1>
    <div class="box"><label class="f">البريد الإلكتروني<input id="aE" type="email" dir="ltr" autocomplete="email"></label>
    <label class="f">كلمة السر<input id="aP" type="password" dir="ltr" autocomplete="current-password"></label>
-   <p class="warn" id="aW"></p><button class="btn w" data-act="adminLogin" id="aB">دخول</button></div>
+   <p class="warn" id="aW"></p><button class="btn w" data-act="adminLogin" id="aB">دخول</button>
+   <button class="lnk" data-act="forgotPw" style="margin-top:6px;font-size:14px">نسيت كلمة السر؟</button></div>
    <button class="lnk" data-act="welcome">رجوع لبطاقة الزبون</button>`,
   notadmin:`${logo}<h1>هذا الحساب ماشي صاحب المحل</h1><p class="num">${esc(me?.email||'')}</p><button class="btn w o" data-act="logout">خروج</button>`
  };
@@ -338,7 +339,8 @@ function vShopAdmin(){const s={...STORE0,...store};return `<h2>معلومات ا
  ${staff.length?staff.map(x=>`<div class="pi" style="padding:8px 0"><span style="width:8px"></span><div><b>${esc(x.name)}</b><br><small class="mute">كود: ••••</small></div><button class="x" data-act="delStaff" data-id="${esc(x.id)}" aria-label="مسح">${IC.x}</button></div>`).join(''):'<p class="mute">ما زال ما زدت حتى خدام.</p>'}
  <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:10px;margin-top:10px"><label class="f">الاسم<input id="sfN" placeholder="مثلاً: Aymen"></label><label class="f">الكود<input id="sfC" inputmode="numeric" maxlength="4" dir="ltr" placeholder="••••"></label></div>
  <p class="warn" id="sfW"></p><button class="btn w" data-act="addStaff">+ زيد خدام</button></div>
- <div style="margin-top:14px"><button class="btn w o" data-act="logout">${IC.out}خروج</button></div>`}
+ <div style="margin-top:14px"><button class="btn w o" data-act="pwSheet">🔑 بدّل كلمة السر</button></div>
+ <div style="margin-top:10px"><button class="btn w o" data-act="logout">${IC.out}خروج</button></div>`}
 
 /* customer sheet (admin) */
 let curC=null;
@@ -450,6 +452,25 @@ function setGeo(b){
   try{await fx.setDoc(D('aymen_store/info'),{lat,lng,acc},{merge:true});w.textContent='';toast('📍 تحفظ موقع المحل ✓')}catch(e){w.textContent='ما تحفظش: '+(e?.code||'')}
   b.disabled=false
  },e=>{w.textContent=e.code===1?'سمح للتطبيق بالموقع (Localisation) وعاود':'ما قدرناش نلقاو الموقع، فعّل GPS وعاود';b.disabled=false},{enableHighAccuracy:true,timeout:25000,maximumAge:0});
+}
+function pwSheet(){open(`<h3>🔑 بدّل كلمة السر</h3><p class="mute num" dir="ltr" style="text-align:right">${esc(me?.email||'')}</p>
+ <label class="f">كلمة السر الحالية<input id="pw0" type="password" dir="ltr" autocomplete="current-password"></label>
+ <label class="f">كلمة السر الجديدة (8 حروف على الأقل)<input id="pw1" type="password" dir="ltr" autocomplete="new-password"></label>
+ <label class="f">عاود اكتبها<input id="pw2" type="password" dir="ltr" autocomplete="new-password"></label>
+ <p class="warn" id="pwW"></p><button class="btn w" data-act="pwSave" id="pwB">حفظ</button><button class="btn o w" data-act="close" style="margin-top:8px">إلغاء</button>`)}
+async function pwSave(){
+ const a=$('#pw0').value,n=$('#pw1').value,c=$('#pw2').value,w=$('#pwW');w.textContent='';
+ if(n.length<8){w.textContent='كلمة السر الجديدة لازم 8 حروف على الأقل';return}
+ if(n!==c){w.textContent='كلمة السر الجديدة ماشي كيف كيف في الخانتين';return}
+ if(n===a){w.textContent='الجديدة كيما القديمة';return}
+ const b=$('#pwB');b.disabled=true;
+ try{const u=auth.currentUser;await ax.reauthenticateWithCredential(u,ax.EmailAuthProvider.credential(u.email,a));await ax.updatePassword(u,n);close();toast('🔑 تبدّلت كلمة السر ✓')}
+ catch(e){w.textContent=e?.code==='auth/invalid-credential'||e?.code==='auth/wrong-password'?'كلمة السر الحالية غالطة':aErr(e)}finally{if(b.isConnected)b.disabled=false}
+}
+async function forgotPw(){
+ const e=$('#aE').value.trim(),w=$('#aW');w.textContent='';
+ if(!e){w.textContent='اكتب الإيميل ديالك الفوق، ومن بعد اضغط «نسيت كلمة السر»';return}
+ try{await ax.sendPasswordResetEmail(auth,e);w.style.color='var(--grn-d)';w.textContent='📧 بعثنالك رسالة في '+e+'. حلها (شوف حتى Spam) وبدّل كلمة السر.'}catch(err){w.textContent=aErr(err)}
 }
 function addLog(c,type){fx.addDoc(fx.collection(fs,'aymen_log'),{cid:c.id||curC,name:c.name||'',by:'Aymen',type,ts:fx.serverTimestamp()}).catch(()=>{})}
 const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -638,6 +659,9 @@ document.addEventListener('click',async e=>{
  else if(a==='winSend')winSend();
  else if(a==='stampCode')stampCode();
  else if(a==='addStaff')addStaff();
+ else if(a==='pwSheet')pwSheet();
+ else if(a==='pwSave')pwSave();
+ else if(a==='forgotPw')forgotPw();
  else if(a==='setGeo')setGeo(b);
  else if(a==='setGeoTxt')setGeoTxt();
  else if(a==='delStaff'){if(!b.dataset.arm){b.dataset.arm=1;b.style.color='var(--red)';toast('اضغط مرة أخرى باش تمسح');return}fx.deleteDoc(D('aymen_staff/'+b.dataset.id)).then(()=>toast('تمسح')).catch(()=>toast('ما تمسحش'))}
